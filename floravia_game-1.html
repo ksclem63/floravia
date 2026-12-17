@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#12060a"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Floravia: The First Garden</title>
+<style>
+:root{--bg:#12060a;--pk:#3a0f1e;--bd:#ff9fb4;--cr:#1f0a11;--cb:#7a2a3e;--tx:#fff0f2;--hd:#ffb8c8;--mut:#d9a3b0;--glow:#ff7a93}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg) radial-gradient(#4a1424 1.3px,transparent 1.5px) 0 0/28px 28px;color:var(--tx);font-family:Georgia,"Times New Roman",serif;padding:8px 8px 84px}
+#app{max-width:760px;margin:0 auto}.hide{display:none!important}
+header{background:linear-gradient(180deg,#6a1a30,#2a0a14);border:3px solid var(--bd);border-radius:18px;padding:10px 12px;box-shadow:0 0 18px #ff9fb455,inset 0 1px 0 #ffffff22}
+h1{margin:0;font-size:1.25rem;color:var(--hd);text-align:center;text-shadow:0 0 12px #ffb8c866}h2{margin:0 0 6px;color:var(--hd);font-size:1.15rem}h3{margin:12px 0 6px;color:var(--glow);font-size:.95rem}
+.hud{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:7px;font:700 12px system-ui}.hud span{background:#190810;border:1.5px solid var(--cb);border-radius:99px;padding:3px 9px}
+.panel{background:linear-gradient(180deg,#33101c,var(--cr));border:2px solid var(--cb);border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 4px 14px #0008,inset 0 1px 0 #ffffff14;font-family:system-ui,sans-serif}
+.mut{color:var(--mut);font-size:.82rem}.ctr{text-align:center}
+.btn,.pill,.chip,.num{font:700 .85rem system-ui,sans-serif;color:var(--tx);cursor:pointer;border:2px solid var(--cb);border-radius:11px;background:linear-gradient(180deg,#6b2236,#44121f);box-shadow:0 3px 0 #0006;padding:8px 12px;min-height:40px}
+.btn:active,.dp.pr{transform:translateY(2px);box-shadow:0 1px 0 #0006;background:#7d2a40}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.p{background:linear-gradient(180deg,#ff8fa8,#e0566f);color:#fff;border-color:#ffd0da;box-shadow:0 0 12px #ff9fb466,0 3px 0 #0006}.btn.big{min-height:52px;font-size:1rem;flex:1}.btn.w{width:100%;margin-top:8px}
+.pill,.chip{border-radius:99px;flex:none;box-shadow:none}.pill.on,.chip.on{background:linear-gradient(180deg,#ffa3b5,#d9546e);color:#fff;border-color:#ffe0e6;box-shadow:0 0 10px #ff9fb488}
+.strip,#pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.num{flex:none;min-width:62px;box-shadow:none}.num.d{background:linear-gradient(180deg,#5a2f45,#3c1422);border-color:#ffa3b8}.num.cur{outline:3px solid #ffb8c8}
+.cv{position:relative;border:3px solid var(--bd);border-radius:16px;overflow:hidden;margin-top:10px;background:#2a0f1c;box-shadow:0 0 18px #ff9fb455}canvas{display:block;width:100%;height:auto;touch-action:none}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dp{width:54px;height:54px;font-size:1.2rem;font-weight:700;background:linear-gradient(180deg,#6b2236,#44121f);color:var(--tx);border:2px solid var(--bd);border-radius:13px;box-shadow:0 3px 0 #0006;touch-action:manipulation;user-select:none}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;margin:6px 0;background:#190810;border:1.5px solid var(--cb);border-radius:12px}
+select{width:100%;padding:11px;margin:4px 0;border-radius:11px;border:2px solid var(--cb);font:700 .9rem system-ui;color:var(--tx);background:#190810}
+input[type=search]{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--cb);font:16px system-ui;margin-bottom:8px;color:var(--tx);background:#190810}input::placeholder{color:#b88a96}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#3a0f1e,#190810);border-top:2px solid var(--bd);z-index:20;box-shadow:0 -4px 18px #000a}
+#tabs button{flex:1;min-height:50px;border:2px solid var(--cb);border-radius:12px;background:#33101c;font:700 11px system-ui;color:var(--tx);cursor:pointer}#tabs button.on{background:linear-gradient(180deg,#ff8fa8,#e0566f);border-color:#ffd0da;box-shadow:0 0 10px #ff9fb488}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);max-width:92%;background:#fff0f2;color:#2a0a14;padding:10px 16px;border-radius:18px;font:700 13px system-ui;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;text-align:center;box-shadow:0 0 18px #ff7a93aa}#toast.on{opacity:1}
+#modal{position:fixed;inset:0;background:#0a0306cc;display:none;align-items:center;justify-content:center;padding:16px;z-index:50}#modal.open{display:flex}
+.mp{background:linear-gradient(180deg,#3d1424,#1f0a11);border:2px solid var(--bd);border-radius:18px;max-width:440px;width:100%;padding:18px;text-align:center;font-family:system-ui;box-shadow:0 0 28px #ff9fb477}.mp h2{font-family:Georgia,serif;font-size:1.4rem}.mp .btn{margin:6px 3px 0}
+.bar{height:10px;border-radius:9px;background:#12060a;overflow:hidden;margin-top:6px;border:1px solid var(--cb)}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f48fb1,#ffd36b,#7cc47f);border-radius:9px;transition:width .5s}
+.entry{text-align:center;position:relative;overflow:hidden}.entry.Legendary{border-color:#ffd36b;animation:glow 3s ease-in-out infinite alternate}.entry.Rare{border-color:#e0a6e6}
+@keyframes glow{to{box-shadow:0 0 24px #ffd36b88}}.no{font:700 1.05rem system-ui;color:var(--mut)}.nm{font:700 1.3rem Georgia,serif;color:var(--hd);margin:2px 0}
+.tag{display:inline-block;padding:3px 11px;border-radius:13px;font:700 12px system-ui;margin:2px;background:#4a2a35;color:#fff0f2}.tag.Uncommon{background:#5a2f45}.tag.Rare{background:#6a3a7a}.tag.Legendary{background:#8a6a1e;color:#fff3c4}.tag.ok{background:#7a2a40}
+.stage{position:relative;height:235px;margin:8px 0;border-radius:22px;background:radial-gradient(circle at 50% 65%,#8a3048,#2a0d16 72%);overflow:hidden;border:2px solid var(--cb);box-shadow:inset 0 0 30px #000a}
+.stage svg{width:100%;height:100%;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 0 8px #ffb3c655)}@keyframes bob{50%{transform:translateY(-6px)}}
+.sil svg{filter:brightness(0) invert(.6) blur(5px);opacity:.3}.qm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;animation:bob 2.5s infinite;text-shadow:0 0 18px #ffd0da}
+.eye{transform-box:fill-box;transform-origin:center;animation:bl 4s infinite}@keyframes bl{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.4s ease-in-out infinite alternate}@keyframes fl{to{transform:scaleY(.8) rotate(-5deg)}}
+.sw{animation:sw 2.6s ease-in-out infinite alternate;transform-origin:75px 125px}@keyframes sw{to{transform:rotate(7deg)}}
+.sp{position:absolute;font-size:16px;animation:tw 2.4s ease-in-out infinite;pointer-events:none}@keyframes tw{0%,100%{opacity:0;transform:translateY(8px) scale(.5)}50%{opacity:1;transform:translateY(-10px)}}
+.pop{animation:pp .7s}@keyframes pp{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.04)}}
+.info{text-align:left;font-size:.93rem;line-height:1.45}.info div{margin:6px 0}.info b{color:#ffb8c8}.quote{font-style:italic;color:var(--mut);margin:10px 0}
+.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.acts .btn{min-width:45%}.tame{background:#3a1220;border:2px solid #d9546e;border-radius:16px;padding:10px;margin-top:10px;text-align:left}
+.great{text-align:center;color:#2a0a14;background:linear-gradient(90deg,#ffd9e6,#fff3b8,#d9f2d4,#d6e8ff);animation:glow 2s infinite alternate}.great h2{color:#8b1f3f}.great i,.great b{display:block;margin-top:3px}
+
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='%23ff9fb4' fill-opacity='.13'%3E%3Cpath d='M11 4h2v5h4v2h-4v7h-2v-7H7V9h4z'/%3E%3Cpath d='M33 28c-3-2-5-4-5-6.5 0-1.6 1.2-2.6 2.5-2.6 1 0 2 .6 2.5 1.6.5-1 1.500-1.600 2.500-1.600 1.300 0 2.500 1 2.500 2.600 0 2.500-2 4.500-5 6.500z'/%3E%3C/g%3E%3C/svg%3E") 0 0/44px 44px}
+h1{font-style:italic;letter-spacing:.5px;text-shadow:0 0 10px #ff9fb4aa,2px 2px 0 #000}
+header{border-style:double;border-width:5px;background:linear-gradient(180deg,#6a1a30,#2a0a14)}
+.tg{text-align:center;font:italic 12px Georgia,serif;color:#ffd0da;margin-top:3px;letter-spacing:1px}.tg b{display:inline-block;animation:twk 2s ease-in-out infinite}.tg b:nth-child(2n){animation-delay:.7s}
+@keyframes twk{50%{opacity:.35;transform:scale(.8)}}
+.panel{outline:1px dashed #ff9fb455;outline-offset:-6px}
+.panel h2,.mp h2{font-style:italic;letter-spacing:.4px}
+.btn,.pill,.chip,.num,.dp{text-shadow:0 1px 0 #0008}
+.btn.p{color:#3a0a18;text-shadow:0 1px 0 #ffffff66;font-weight:800}
+.pill.on,.chip.on,#tabs button.on{color:#3a0a18;text-shadow:0 1px 0 #ffffff66}
+.stage:before{content:"✦ ♡ ✦";position:absolute;top:6px;left:0;right:0;text-align:center;color:#ffb8c8aa;font-size:12px;letter-spacing:8px}
+.great{background:linear-gradient(90deg,#ffd0da,#fff0f2,#ffc2d1,#ffe0e6)}
+.px{display:block;margin:0 auto;height:100%;aspect-ratio:1/1;image-rendering:pixelated;animation:bob 1s steps(2) infinite;filter:drop-shadow(0 0 6px #ffb3c666)}.sil canvas.px{filter:brightness(0) invert(.6) blur(3px);opacity:.3}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-height:92px;border-radius:12px;border:2px solid var(--cb);background:#190810;color:var(--tx);font:700 11px system-ui;cursor:pointer;text-align:center}.tile.d{background:linear-gradient(180deg,#5a1f33,#3c1422);border-color:#ffa3b8}.tile .em{font-size:30px}.tile i{font-style:normal;color:var(--hd)}
+.dot{display:inline-block;width:26px;height:26px;border-radius:50%;margin:2px;border:2px solid #2a0a14}
+</style></head><body><div id="app">
+<header><h1>🥀 Floravia ♡ The First Garden 🥀</h1><div class="tg"><b>✦</b> the garden that blooms after midnight <b>♡</b> <b>✦</b></div>
+<div class="hud"><span>✨ Spirits <b id="h-sp">0 / 26</b></span><span>⛩️ Gate <b id="h-gate"></b></span><span id="h-res"></span><span>🧭 <b id="h-zone"></b></span></div></header>
+
+<section id="t-map" class="sec">
+<div class="panel"><div id="pills"></div></div>
+<div class="cv"><canvas id="cv" width="960" height="580"></canvas></div>
+<div class="panel"><div class="ctl"><div style="flex:1;min-width:190px"><div id="n-t" style="font-weight:700;color:var(--hd)"></div><div id="n-d" class="mut"></div>
+<div class="acts"><button class="btn p" id="t-action">✨ Act (E)</button><button class="btn" id="n-act" style="display:none"></button><button class="btn" id="t-seed"></button><button class="btn" id="t-night"></button><button class="btn" id="t-reset">↺ Reset</button></div></div>
+<div><div style="text-align:center"><button class="dp" data-d="up">▲</button></div><div><button class="dp" data-d="left">◀</button> <button class="dp" data-d="down">▼</button> <button class="dp" data-d="right">▶</button></div></div></div>
+<p class="mut" style="margin:8px 0 0">Walk onto glowing orbs to discover spirits. Tap or use WASD. Progress saves automatically.</p></div>
+</section>
+
+<section id="t-dex" class="sec hide">
+<div class="panel ctr"><h2 style="font-size:1.4rem">🌸 FLORAL DEX</h2><b id="d-cnt"></b><div class="bar"><i id="d-pb"></i></div></div>
+<div id="d-great"></div>
+<div class="panel"><div class="strip" id="d-modes"></div></div>
+<div class="panel" id="d-filter"><input type="search" id="dq" placeholder="🔍 Search discovered names or #number"><div class="strip" id="d-chips"></div><div class="strip" id="d-strip"></div></div>
+<div id="d-card"></div>
+</section>
+
+<section id="t-trade" class="sec hide"></section><section id="t-quest" class="sec hide"></section><section id="t-atlas" class="sec hide"></section>
+</div>
+<nav id="tabs"><button data-t="map">🗺️<br>Map</button><button data-t="dex">🌸<br>Dex</button><button data-t="trade">🕯️<br>Trade</button><button data-t="quest">📜<br>Quests</button><button data-t="atlas">🦇<br>Atlas</button></nav>
+<div id="toast"></div>
+<div id="modal"><div class="mp"><h2 id="mt"></h2><div id="ms" class="mut"></div><p id="mb"></p><div id="mx"></div><button class="btn p" id="mclose">Close</button></div></div>
+<script>
+// ---------- drawing helpers ----------
+const C=(x,y,r,f,k='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${k}/>`;
+const El=(x,y,a,b,f,k='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${k}/>`;
+const P=(d,f,k='')=>`<path d="${d}" fill="${f}" ${k}/>`;
+const Ey=(x,y,r=4.5)=>`<g class="eye">${C(x,y,r,'#2b2233')}${C(x+1.4,y-1.4,r/3,'#fff')}</g>`;
+const Fl=(x,y,s,f)=>[0,1,2,3,4].map(i=>C(x+Math.cos(i*1.257)*s*1.1,y+Math.sin(i*1.257)*s*1.1,s*.8,f)).join('')+C(x,y,s*.6,'#ffd86b');
+const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}" fill="${f}"/>`;
+const sh=(h,a)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,parseInt(h.substr(i,2),16)+a)).toString(16).padStart(2,'0')).join('');
+const ST=(d,c,w,k='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${k}/>`;
+const DR={
+q(c,d,l,o){let t='';const n=o.t||1;for(let i=0;i<n;i++)t+=El(48,118,26,9,i%2?l:c,`transform="rotate(${n>1?-45+i*90/(n-1):-15} 75 125)"`);
+ const ear=o.k=='c'?P('M132 92l3-20 13 14zM152 86l8-20 8 22z',d):P(`M130 90l4-${o.k=='w'?34:28} 16 20zM152 84l10-${o.k=='w'?32:26} 8 28z`,d);
+ return `<g class="sw">${t}</g>`+[78,96,120,138].map(x=>R(x,148,9,26,d)).join('')+El(105,135,42,24,c)+El(105,145,28,10,l)+C(148,106,22,c)+ear+El(163,114,11,8,l)+C(172,113,3,'#2b2233')+Ey(146,100)+(o.k=='c'?ST('M160 118l22-4M160 122l22 4','#fff',1.5)+P('M95 112l4-14 5 14zM112 110l4-14 5 14z','#fff'):'')+(o.x?o.x(c,d,l):'')},
+deer(c,d,l,o){const a=o.a||'#8a5a3b';const an=o.one?ST('M148 60L138 22M143 42L128 34','#' +'c9a27a',5):ST('M146 60L136 24M141 42L126 34M150 56L162 26M155 40L168 36',a,4)+(o.glow?C(136,24,4,'#ffe9a0')+C(162,26,4,'#ffe9a0')+C(126,34,3,'#ffe9a0'):'');
+ return [70,90,116,134].map(x=>R(x,140,8,42,d)).join('')+El(52,118,8,6,l)+El(98,125,46,24,c)+P('M120 118L140 72 158 80 142 130Z',c)+El(156,72,16,11,c)+C(169,74,3,'#2b2233')+El(144,62,9,4,c,'transform="rotate(-30 144 62)"')+an+Ey(155,69,3.5)+(o.sp?[[80,118],[100,112],[115,128],[90,134]].map(p=>C(p[0],p[1],3,l)).join(''):'')+(o.x?o.x(c,d,l):'')},
+dragon(c,d,l,o){return ST('M62 135C28 145 22 112 40 96',c,15)+`<g class="wing">${P('M88 112C56 60 90 36 125 68C112 80 108 96 102 112Z',o.wc||d,'opacity=".88"')}</g>`+(o.two?'':R(112,150,10,24,d))+R(82,152,11,24,d)+El(100,132,40,24,c)+El(106,142,30,11,l)+P('M122 120C140 100 138 80 150 70L166 80C156 96 160 116 140 140Z',c)+El(160,68,18,12,c)+P('M150 58l-7-20 14 13zM164 56l4-18 8 18z',o.hc||d)+Ey(157,64)+C(176,70,2,d)+(o.fire?El(192,70,8,5,'#69b8ff')+El(190,70,4,2.5,'#cfe8ff'):'')+(o.fl?Fl(95,106,5,o.fl)+Fl(115,110,4,o.fl):'')+(o.x?o.x(c,d,l):'')},
+owl(c,d,l,o){const b=o.bear;return El(100,150,40,26,c)+(b?'':R(84,168,8,12,'#f2a33a')+R(108,168,8,12,'#f2a33a'))+El(100,115,b?50:44,b?52:56,c)+El(100,128,30,38,l)+El(58,120,12,34,d,'transform="rotate(12 58 120)" class="wing"')+El(142,120,12,34,d,'transform="rotate(-12 142 120)"')+(b?C(70,64,10,d)+C(130,64,10,d)+C(70,64,5,l)+C(130,64,5,l)+[48,56,62].map(x=>R(x,160,5,10,'#2b2233')).join(''):P('M70 62l8 22 10-14zM130 62l-8 22-10-14z',d))+C(82,88,16,'#fff9')+C(118,88,16,'#fff9')+Ey(82,88,7)+Ey(118,88,7)+(b?El(100,100,8,6,'#2b2233'):P('M94 98l6 12 6-12z','#f2a33a'))+(o.x?o.x(c,d,l):'')},
+serp(c,d,l,o){const p='M25 160C55 90 95 200 125 135S165 125 160 88';return (o.x?o.x(c,d,l):'')+ST(p,d,28)+ST(p,c,22)+ST(p,l,5,'stroke-dasharray="1 14"')+C(160,80,17,c)+Ey(154,76,3.5)+Ey(168,76,3.5)+ST('M160 94l0 10l-4 5M160 104l4 5','#e8456b',2)+[[40,140],[80,150],[118,150],[142,118]].map((q,i)=>P('M0 0C8-10 18-6 20 0C12 8 4 6 0 0Z',l,`transform="translate(${q[0]} ${q[1]}) rotate(${i*40-60})"`)).join('')},
+fairy(c,d,l,o){const w=o.lw||l;let h='';if(o.hang)for(let i=0;i<7;i++){const x=40+i*20;for(let j=0;j<3+i%3;j++)h+=C(x+(j%2)*3,14+j*10,5,j%2?'#d9c5f5':'#b497e0')}
+ return h+`<g class="wing">${o.leaf?P('M96 100C60 40 40 60 50 90C60 105 85 108 96 104Z',w)+P('M104 100C140 40 160 60 150 90C140 105 115 108 104 104Z',w):El(70,86,26,14,w,'opacity=".75" transform="rotate(-30 70 86)"')+El(130,86,26,14,w,'opacity=".75" transform="rotate(30 130 86)"')+El(76,112,18,10,w,'opacity=".6" transform="rotate(20 76 112)"')+El(124,112,18,10,w,'opacity=".6" transform="rotate(-20 124 112)"')}</g>`+R(88,148,7,26,'#ffe3cf')+R(105,148,7,26,'#ffe3cf')+P('M100 98L76 152Q100 166 124 152Z',c)+C(100,80,17,'#ffe3cf')+P(o.pix?'M80 76L100 36 120 76Z':'M82 78Q100 50 118 78Q100 68 82 78Z',o.pix?'#f2a33a':d)+Ey(94,82,3)+Ey(107,82,3)+C(100,90,2,'#e8809a')+(o.pix?[[40,60],[160,70],[150,150],[45,140]].map(p=>`<text class="sp" x="${p[0]}" y="${p[1]}" style="animation-delay:${p[0]%7*.3}s">✨</text>`).join(''):'')+(o.x?o.x(c,d,l):'')},
+dancer(c,d,l,o){let s='';for(let i=-3;i<=3;i++)s+=El(100,142,10,26,i%2?l:c,`transform="rotate(${i*17} 100 112)"`);
+ return R(90,150,7,28,'#ffe3cf')+R(105,150,7,28,'#ffe3cf')+s+El(100,112,14,22,c)+ST('M88 108C60 90 66 60 74 50',c,7)+ST('M112 108C140 120 150 100 142 76',c,7)+C(100,76,17,'#ffe3cf')+P('M82 74Q100 46 118 74Q100 64 82 74Z',d)+Fl(84,60,5,l)+Fl(116,60,5,c)+Ey(94,78,3)+Ey(107,78,3)+C(100,86,2,'#e8809a')+Fl(150,150,5,l)+Fl(48,160,4,c)},
+liz(c,d,l,o){return ST('M64 140C28 150 24 118 44 108',c,16)+[[80,150],[96,152],[120,150],[134,152]].map(p=>R(p[0],p[1],8,20,d)).join('')+El(105,138,42,17,c)+El(105,146,30,8,l)+C(150,128,16,c)+Ey(155,124,4)+ST('M156 134q6 3 10 0','#2b2233',1.5)+Fl(100,118,8,'#ffd23f')+Fl(122,122,6,'#ffb347')+(o.x?o.x(c,d,l):'')},
+hop(c,d,l,o){const bell=(x,y)=>P('M0 0C-8 4-10 12-12 16H12C10 12 8 4 0 0Z',o.b,`transform="translate(${x} ${y})"`);
+ return `<g class="sw" style="transform-origin:100px 80px">${El(84,42,9,30,c,'transform="rotate(-12 84 42)"')+El(116,42,9,30,c,'transform="rotate(12 116 42)"')}</g>`+bell(78,70)+bell(122,70)+El(100,140,40,36,c)+El(100,150,24,24,l)+El(70,170,16,7,d)+El(130,170,16,7,d)+C(64,150,10,l)+C(100,92,28,c)+Ey(88,90,4)+Ey(112,90,4)+C(100,100,3,'#e8809a')+Fl(78,24,4,o.b)+Fl(124,24,4,o.b)},
+bfly(c,d,l,o){const W=`${P('M100 100C56 36 14 56 24 100C30 122 78 116 100 104Z',c)}${P('M100 108C70 120 40 140 56 164C74 176 96 140 100 112Z',d)}${C(52,88,9,l)}${C(66,148,5,l)}`;
+ return `<g class="wing" style="transform-origin:100px 110px">${W}<g transform="translate(200 0) scale(-1 1)">${W}</g></g>`+El(100,112,6,32,'#2b2233')+C(100,76,8,'#2b2233')+ST('M96 70Q86 50 80 48M104 70Q114 50 120 48','#2b2233',2)+P('M88 66l4-10 4 6 4-6 4 10z','#ffd23f')+C(100,64,2,'#ff7a9c')},
+sea(c,d,l,o){const p='M115 56C152 62 142 102 116 114C94 132 122 160 98 170';return ST(p,d,28)+ST(p,c,22)+ST('M98 170C80 176 76 150 90 148',c,10)+C(112,52,19,c)+El(138,56,15,6,c)+Ey(112,48,3.5)+P('M104 36l-6-14 10 6 2-10 6 10 8-4z',l)+C(86,96,26,'#f6b8cb')+ST('M86 96C98 90 98 106 84 108C70 108 68 88 86 84','#fff',3)+Fl(130,38,5,'#fff')+P('M134 100l14-6-4 16z',l)},
+sky(c,d,l,o){return `<g class="wing">${P('M92 104C70 40 118 22 138 58C126 74 112 90 102 106Z',l,'opacity=".8"')}</g>`+P('M54 110L22 84l6 26-6 26Z',d)+El(100,112,48,26,c)+El(104,124,34,12,l)+P('M96 88l10-16 10 16z',d)+Ey(130,106,4.5)+C(140,116,2,d)+El(40,168,22,9,'#fff','opacity=".7"')+El(150,172,26,9,'#fff','opacity=".7"')+El(70,40,16,7,'#fff','opacity=".6"')},
+gob(c,d,l,o){return R(78,168,14,10,d)+R(108,168,14,10,d)+El(100,142,32,32,c)+El(100,148,18,20,l)+ST('M72 130C56 140 56 150 64 156','#' +'cfa57a',7)+P('M74 92L34 70 70 108Z',c)+P('M126 92L166 70 130 108Z',c)+C(100,92,29,c)+[[80,66],[96,60],[112,64],[124,70],[70,74]].map(q=>El(q[0],q[1],9,4,d,`transform="rotate(${q[0]-100} ${q[0]} ${q[1]})"`)).join('')+C(88,92,8,'#fffbe0')+C(112,92,8,'#fffbe0')+Ey(88,92,4)+Ey(112,92,4)+ST('M84 108Q100 120 116 108','#2b2233',2.5)+P('M92 110l3 6 3-6z','#fff')+C(100,100,3,d)+Fl(130,150,5,'#ff9ec4')},
+berry(c,d,l,o){return [78,96,124,142].map(x=>R(x,150,10,24,d)).join('')+ST('M56 130C30 130 26 108 38 96',c,12)+P('M32 100l-10-14 16 4z',l)+El(100,120,56,38,d)+El(100,112,52,30,c)+[[70,92],[92,84],[114,90],[132,104],[84,108],[108,106],[60,112]].map((q,i)=>C(q[0],q[1],8,i%2?'#c0335f':'#7a2a6e')+C(q[0]-2,q[1]-3,2,'#fff8')).join('')+P('M80 80l-6-14 12 8zM120 78l6-14 6 12z','#5aa85c')+C(158,128,18,c)+Ey(162,124,4)+El(172,134,8,5,l)+P('M152 112l-4-14 10 8z',l)}
+};
+// ---------- creature data ----------
+const Fx=(x,y,s,f)=>()=>Fl(x,y,s,f);
+const D=[
+["The Everbloom Fox","Amaranth","#e0476b","10–14 in","U","🌺🦊","🌼 Sunmeadow","Creates flowers with its footsteps, briefly heals dying plants, and its nine petal-tails glow when it senses danger.","Fire and extreme heat make its flowers wilt rapidly.","A playful little fox that runs between flowers and leaves blossoms in its wake.","q",{t:5,x:()=>Fl(120,150,5,'#ff9ec4')+Fl(60,170,4,'#ffd36b')}],
+["The Azurewing Drake","Bleu de France","#3a8ee6","2–3 ft","R","💙🐉","🌙 Moonpond","Flies without flapping, summons gentle rain, and can turn into scattered petals for a few seconds.","Dry environments weaken its magic.","A calm drifter that loves rainy afternoons and puddle-hopping.","dragon",{wc:'#8fc4ff',x:()=>'<text x="140" y="30" font-size="16">💧</text><text x="60" y="26" font-size="14">💧</text>'}],
+["The Skyfin","Cerulean","#4fb3e8","8–12 in","U","🩵🪽","🌼 Sunmeadow","Controls small gusts of wind, floats rather than walks, and its wings can fade nearly invisible against the sky.","Cannot fly during heavy storms.","A dreamy floater that drifts lazily on every breeze.","sky",{}],
+["The Shadowthorn Stag","Dioxazine Purple","#6a3fb5","2–3 ft","L","💜🦌","🌲 Twilight Grove","Becomes nearly invisible in darkness, grows protective thorn barriers, and steps silently through shadows.","Direct sunlight makes its magic disappear.","A silent guardian that watches over the grove from the dark.","deer",{a:'#b58cff',glow:1,x:(c,d,l)=>P('M80 110l-6-14 12 10zM104 104l-4-16 12 12z',d)}],
+["The Dreamleaf Owl","Eucalyptus","#7fb8a0","7–10 in","U","🌿🦉","🌿 Mosswood","Releases calming fragrant mist, can enter dreams, and soothes tiredness with its song.","Strong artificial scents disrupt its senses.","A sleepy hooter that hums lullabies to tired gardeners.","owl",{x:()=>P('M92 60C80 40 98 28 108 36C112 48 104 58 92 60Z','#a8d5b8')+P('M108 58C120 40 134 44 134 54C128 62 116 62 108 58Z','#7fb8a0')}],
+["The Petal Dancer","Fandango","#c2458f","12–16 in","U","🌸💃","🌼 Sunmeadow","Creates flowers while dancing, hypnotizes hostile creatures with rhythm, and can leap extraordinary distances.","Losing its rhythm weakens its magic.","Spins through flower fields, leaving blossoms with every step.","dancer",{}],
+["The Mistvine Serpent","Glaucous","#6c9ab5","2–4 ft","R","🌿🐍","🌿 Mosswood","Creates fog, disguises itself as a vine, and senses underground water.","Dryness makes its leafy body brittle.","A shy lurker that hides among vines and hums in the fog.","serp",{x:()=>El(50,60,30,10,'#fff','opacity=".5"')+El(130,40,30,9,'#fff','opacity=".5"')}],
+["The Sunpetal Fox","Heliotrope","#b46fd6","1–2 ft","U","🌞🦊","🌼 Sunmeadow","Absorbs sunlight and releases it as warmth, speeds plant growth, and can create blinding flashes.","Becomes sluggish without sunlight.","A sun-worshipper that naps in warm patches all day.","q",{t:3,x:()=>C(100,70,20,'#ffd36b','opacity=".9"')+[0,1,2,3,4,5,6,7].map(i=>`<rect x="98" y="38" width="4" height="12" rx="2" fill="#ffd36b" transform="rotate(${i*45} 100 70)"/>`).join('')}],
+["The Moonroot Wolf","Indigo","#3b3f9c","2–3 ft","R","🌙🐺","🌲 Twilight Grove","Sees perfectly in darkness, travels through roots, and creates illusions with moonlight.","Bright sunlight temporarily blinds it.","A watchful night wanderer that howls softly to the moon.","q",{k:'w',t:1,x:()=>C(148,90,5,'#ffe9a0')+C(40,40,16,'#fff4c4','opacity=".8"')+C(46,38,14,'#c8d0ff','opacity=".5"')}],
+["The Goldenbloom Dragon","Jonquil","#f5c518","18–24 in","R","🌼🐉","🌼 Sunmeadow","Warms seeds with its breath, produces harmless golden flames, and awakens dormant plants.","Cold drains its fire magic.","A cheerful little dragon that warms every seedling it finds.","dragon",{two:1,wc:'#ffe27a',fl:'#fff',fire:0,x:()=>El(190,70,8,5,'#ffb347')}],
+["The Barkhorn","Kobicha","#8a5a3b","2–3 ft","R","🌳🦌","🌿 Mosswood","Talks with trees, hardens its bark-like body, and summons roots from the earth.","Metal weapons damage its wooden body more easily.","A gentle tree-talker that stands still as a trunk for hours.","deer",{one:1,x:()=>P('M80 100l14-8 6 10-12 8zM110 104l12-6 4 10-12 6z','#a07048')+P('M60 160l-8 12M170 160l8 12','#8a5a3b')}],
+["The Crystalbloom Griffin","Lapis Lazuli","#2a52be","2–3 ft","L","💎🦅","🌲 Twilight Grove","Creates crystalline flowers, sees through illusions, and its cry can shatter magical barriers.","Its crystal petals grow fragile without moonlight.","A proud sky-lord that decorates its nest with crystal blooms.","grif",{}],
+["The Berryback","Mulberry","#8e3a6b","2–3 ft","U","🫐🐉","🏛️ Forgotten Ruins","Produces magical berries, stores objects inside its leafy tail, and disguises itself as a bush.","Extremely protective of food and easily distracted by sweet fruit.","A snuffly forager that is always nibbling and never shares.","berry",{}],
+["The Dewleaf Deer","Nyanza","#9fe3b5","2–3 ft","R","💧🦌","🌙 Moonpond","Purifies water, heals plants with dew, and summons morning mist.","Its powers weaken dramatically during droughts.","A graceful wader that sips from ponds at dawn.","deer",{a:'#5fbf7f',sp:1,x:()=>'<text x="60" y="40" font-size="16">💧</text><text x="170" y="120" font-size="14">💧</text>'}],
+["The Sunroot Salamander","Ochre","#cc7722","6–10 in","C","🌻🦎","🌼 Sunmeadow","Stores sunlight in its body, awakens dormant seeds, and burrows through dry soil.","Cold and deep water.","A sleepy sunbather that warms itself on garden stones.","liz",{}],
+["The Bellflower Hopper","Periwinkle","#8e9be8","6–9 in","U","💜🐇","🌼 Sunmeadow","Makes enormous magical leaps, leaves healing flowers behind, and bounces off leaves without harming them.","Its magic disappears among dead vegetation.","A bouncy hopper whose ears ring like tiny bells.","hop",{b:'#b9a2ff'}],
+["The Royalwing","Queen Blue","#3d6fb8","8–12 in wingspan","L","🦋💙","🌙 Moonpond","Grants brief visions of possible futures, creates protective blue light, and calms aggressive creatures.","It cannot use its powers for selfish purposes.","A serene visitor that lands only on the kindest gardeners.","bfly",{}],
+["The Raspberry Thorncat","Razzmatazz","#e3256b","1–2 ft","U","🍓🐈","🌲 Twilight Grove / 🏛️ Forgotten Ruins","Grows thorn barriers, produces magical berries, and climbs almost anything.","Its protective instincts can make it reckless.","A prickly-but-sweet climber that guards berry patches.","q",{k:'c',t:1,x:(c,d,l)=>P('M70 112l-4-12 8 4zM90 108l-2-12 8 6z','#ffd0de')+C(60,160,5,'#c0335f')+C(52,170,4,'#c0335f')}],
+["The Twilight Owlbear","Smoky Topaz","#a8683a","2–3 ft","R","🍂🦉","🌲 Twilight Grove","Stores warmth inside its body, sees through darkness, and releases a warm amber glow.","Bright midday sunlight disorients it.","A cuddly grump that hugs saplings to keep them warm.","owl",{bear:1,x:()=>C(100,115,70,'#ffbf5a','opacity=".15"')+'<text x="40" y="40" font-size="16">🍂</text>'}],
+["The Tidebloom","Tyrian Blue","#2f4c9b","8–14 in","R","🌊🐚","🌙 Moonpond","Breathes underwater, makes aquatic flowers bloom, and can manipulate small amounts of water.","Cannot survive long away from water.","A bubbly swimmer that hums while it tends underwater gardens.","sea",{}],
+["The Deepbloom Dragon","Ultramarine","#2a38c9","3–4 ft","L","💙🐉","🏛️ Forgotten Ruins","Breathes blue magical flame, creates floating flowers, and can briefly become mist.","Its magic is weakest underground.","An ancient watcher that drifts among the ruins surrounded by floating blooms.","dragon",{fire:1,wc:'#6c7bff',fl:'#9fd0ff',x:()=>Fl(40,50,5,'#9fd0ff')+Fl(160,30,4,'#c8e0ff')+Fl(30,90,4,'#9fd0ff')}],
+["The Emeraldvine Wyvern","Viridian","#2f9e7a","2–3 ft","R","💚🐲","🌿 Mosswood","Rapidly grows vines, heals damaged plants, and blends perfectly into foliage.","Fire destroys its vines and prevents regeneration.","A leafy lounger that sprawls across branches, pretending to be a bush.","dragon",{two:1,wc:'#5fd09f',hc:'#7ee0a8',x:()=>ST('M60 120C40 100 50 70 30 60','#5fd09f',4)+P('M30 60l-8-4 6 10z','#7ee0a8')}],
+["The Hanging Blossom Fairy","Wisteria","#b497e0","5–7 in","L","💜🧚","🏛️ Forgotten Ruins","Controls flowering plants, creates illusionary gardens, and can shrink or enlarge plants.","Cannot perform magic where no living plants remain.","A dreamy dangler that rests among cascading blossoms.","fairy",{hang:1,lw:'#e6d8fb'}],
+["The Forgottenleaf","Xanadu","#738678","6–10 in","L","🍃🧚","🏛️ Forgotten Ruins","Makes forgotten plants bloom again, can erase its presence from memory, and speaks to ancient plants.","Cannot leave its chosen territory for long.","A faint wanderer you may only remember after it is gone.","fairy",{leaf:1,lw:'#a9c4a0',x:()=>'<g opacity=".4">'+C(40,40,3,'#fff')+C(160,60,2,'#fff')+'</g>'}],
+["The Sunseed Pixie","YInMn Yellow","#f2d02c","4–6 in","U","💛🧚","🌼 Sunmeadow","Accelerates seed growth, creates golden sparks, and restores wilted flowers.","Loses most of its power after sunset.","A giggly sprinkler that hums over every seed in the meadow.","fairy",{pix:1,lw:'#fff3b0'}],
+["The Mossroot Goblin","Zomp","#3f9a7e","8–14 in","C","🌱👹","🌿 Mosswood","Controls moss and vines, disguises itself as woodland debris, and secretly replants damaged vegetation.","Dry environments make its body crack and lose mobility.","A mischievous little gardener that plants things when nobody is looking.","gob",{}]
+].map((a,i)=>({n:i+1,name:a[0],col:a[1],hex:a[2],size:a[3],r:a[4],emo:a[5],hab:a[6],ab:a[7],wk:a[8],bh:a[9],ty:a[10],o:a[11]}));
+DR.grif=(c,d,l,o)=>R(78,150,10,24,d)+R(122,150,10,24,d)+ST('M60 138C34 140 30 120 44 112',d,8)+El(100,135,42,24,c)+`<g class="wing">${P('M95 122C58 50 100 18 142 58L126 70 136 86 112 96Z',l,'opacity=".85"')}</g>`+R(138,106,10,28,'#f5f0e6')+C(150,92,19,'#f5f0e6')+P('M164 88l24 8-24 12z','#f2a33a')+Ey(154,88,3.5)+P('M146 76l-4-14 10 8z',c)+[[80,112],[100,108],[118,114]].map(q=>P('M0 0l5-10 5 10-5 12z','#bfe0ff',`transform="translate(${q[0]} ${q[1]-6})"`)).join('')+Fl(60,60,5,'#bfe0ff');
+DR.liz=DR.liz;
+const RN={C:['Common',2,'rc'],U:['Uncommon',3,'ru'],R:['Rare',4,'rr'],L:['Legendary',5,'rl']};
+const art=(c)=>{const b=c.hex,d=sh(b,-35),l=sh(b,45);return `<svg viewBox="0 0 200 200">${DR[c.ty](b,d,l,c.o)}</svg>`};
+
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(3,"0");
+const RM={C:"Common",U:"Uncommon",R:"Rare",L:"Legendary"};D.forEach(c=>c.rn=RM[c.r]);
+const STARS={Common:2,Uncommon:3,Rare:4,Legendary:5},COST={Common:1,Uncommon:2,Rare:3,Legendary:4};
+const LN=l=>l.charCodeAt(0)-64;
+const ZONES=[
+{id:"garden",name:"The First Garden",x:340,y:185,w:280,h:205,cd:"#ffd1d9",cn:"#3a1522",ac:"#d9546e",sp:"",desc:"Where Mori and Bloomling tend six flower plots beneath the Ancient Gate.",folk:[]},
+{id:"meadows",name:"Whispering Meadows",x:40,y:40,w:250,h:170,cd:"#ffc2cf",cn:"#3d1a28",ac:"#ff8fa8",sp:"ACFHO",desc:"Sunny wildflower fields, rolling hills, gentle streams, berry orchards and old windmills.",folk:[["Mira Meadowlark","Head Gardener","A","A garden never grows quite the same way twice."],["Tobin Thistlewick","Windmill Keeper","C","I know which part I haven't checked yet!"],["Pippa Pollen","Spirit Watcher","H","Don't move—it might be looking at us!"]]},
+{id:"moss",name:"Mossveil Forest",x:40,y:375,w:250,h:170,cd:"#d9b3c0",cn:"#2e1420",ac:"#b85c78",sp:"EGKVZ",desc:"Ancient mossy woods, hidden springs and quiet trails where trees whisper.",folk:[["Elowen Fernbrook","Head Herbalist","E","The forest shares secrets with patient hands."],["Garrick Mosswood","Forest Guardian","G","A forest is something we look after."],["Zinnia Rootwell","Shrine Keeper","Z","Some places remember forgotten songs."]]},
+{id:"glade",name:"Moonpetal Glade",x:670,y:375,w:250,h:170,cd:"#e8bcd8",cn:"#35183a",ac:"#c46fb0",sp:"BNQTI",desc:"Moonlit ponds, lantern-lit paths and night-blooming petals.",folk:[["Luna Moonvale","Moonflower Gardener","B","Flowers tell us when they're ready to bloom."],["Noelle Starling","Lantern Keeper","N","A little light makes any path welcoming."],["Quincy Nightbloom","Night Researcher","Q","Night shows what daylight misses."]]},
+{id:"coast",name:"Sunspun Coast",x:670,y:40,w:250,h:170,cd:"#ffd9c9",cn:"#44202a",ac:"#ff9a85",sp:"JMPY",desc:"Golden beaches, tidepools, a shell shop and a seaside café.",folk:[["Marina Shellbrook","Shell Shop Owner","J","Every shell has travelled far."],["Milo Tidewater","Fisher","M","Listen to the tide before casting."],["Pearl Seabreeze","Café Owner","P","There's always room for one more."]]},
+{id:"high",name:"Starfall Highlands",x:355,y:24,w:250,h:118,cd:"#f3c6dc",cn:"#2b1230",ac:"#d77bb8",sp:"UWX",desc:"Windswept ridges, an observatory and gardens above the clouds.",folk:[["Una Starfall","Observatory Keeper","U","The stars have watched for ages."],["Wren Cloudberry","Cloud Gardener","W","High winds carry sweet pollen."],["Yara Suncrest","Stargazer","Y","Every star has its own place."]]},
+{id:"cave",name:"Crystaldeep Caverns",x:355,y:418,w:250,h:127,cd:"#dcb3c9",cn:"#241020",ac:"#a8466e",sp:"LDRS",desc:"Glittering caves of crystal flowers, hidden pools and echoing lantern halls.",folk:[["Opal Deepwell","Crystal Cutter","L","Every crystal hums its own note."],["Garnet Shaleby","Cave Guide","D","Follow the glow, not the echo."],["Beryl Glimmer","Lantern Smith","S","A little warmth goes a long way down here."]]}];
+const ORBS=[],VIL=[];
+ZONES.forEach(z=>{const k=z.sp.length;[...z.sp].forEach((l,i)=>ORBS.push({n:LN(l),z:z.id,x:z.x+z.w*(i+.5)/k,y:z.y+z.h*(i%2?.62:.84)}));
+ z.folk.forEach((f,j)=>VIL.push({id:z.id+j,name:f[0],role:f[1],sl:LN(f[2]),quote:f[3],z:z.id,zn:z.name,x:z.x+z.w*(j+.5)/3,y:z.y+z.h*.36}))});
+const SEEDS=[{id:"Bloomapple",c:"#eb78ad",g:7},{id:"Dewmelon",c:"#5ca86a",g:9},{id:"Stardrop",c:"#f2b830",g:11}];
+const PL=[0,1,2,3,4,5].map(i=>({id:i,x:395+(i%3)*59,y:i<3?245:296,w:52,h:42}));
+const KEY="floravia_game_v2";
+const def=()=>({disc:[],tame:{},hyb:[],bond:{},seeds:6,dew:8,hv:0,ht:0,night:true,seed:0,q:{},bloom:false,fr:{},fd:{},ob:{},vg:{},bpt:0,px:480,py:215,bx:456,by:222,plots:PL.map(p=>({...p,st:"e",sd:null,pr:0,w:false}))});
+function load(){const d=def();try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&typeof p=="object"){Object.assign(d,p);if(!Array.isArray(d.plots)||d.plots.length!=6)d.plots=def().plots}}catch(e){}return d}
+let dexMode="sp",G=load(),tab="map",cur=1,flt="all",qry="",pop=false,sig="",bpA="",bpB="",atl="meadows",seenN=G.disc.length;
+const zoneOf=id=>ZONES.find(z=>z.id==id),curZone=()=>ZONES.find(z=>G.px>=z.x&&G.px<=z.x+z.w&&G.py>=z.y&&G.py<=z.y+z.h)||ZONES[0];
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2800)}
+function save(m){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}if(m)toast(m);sync()}
+function discover(n){if(G.disc.includes(n))return;G.disc.push(n);G.seeds++;G.dew++;cur=n;dexMode="sp";flt="all";qry="";$("dq").value="";pop=true;
+ save("✨ Discovered "+D[n-1].name+"! +1 Seed, +1 Dew");
+ if(G.disc.length==26&&!G.bloom){G.bloom=true;save();modal("🌈 THE GREAT BLOOM 🌈","The First Garden remembers.","All 26 spirits have returned. The garden's magic is restored for another century.")}}
+function modal(t,s,b,extra){$("mt").textContent=t;$("ms").textContent=s||"";$("mb").innerHTML=b||"";$("mx").innerHTML=extra||"";$("modal").classList.add("open")}
+function closeModal(){$("modal").classList.remove("open")}
+// ---- plots / interaction
+function tend(p){const sc=SEEDS[G.seed];
+ if(p.st=="e"){if(G.seeds<1)return toast("Out of Seeds! Trade a Harvest for more.");G.seeds--;p.st="g";p.sd=sc.id;p.pr=0;p.w=G.dew>0;if(p.w)G.dew--;return save("Planted "+sc.id+(p.w?" + Dew":"")+"!")}
+ if(p.st=="g"){if(G.dew>0){G.dew--;p.w=true;p.pr=Math.min(1,p.pr+.35);return save("Watered plot "+(p.id+1)+"!")}return toast("Growing ("+Math.round(p.pr*100)+"%). Needs Dew to speed up.")}
+ G.hv++;G.ht++;G.seeds+=G.ob["Garden Trowel"]?2:1;const fn=pickFruit(p.sd),nw=!G.fd[fn];G.fr[fn]=(G.fr[fn]||0)+1;G.fd[fn]=1;p.st="e";p.sd=null;p.pr=0;p.w=false;save("🧺 Harvested "+fn+"!"+(nw?" ✨ New fruit!":""))}
+function pickFruit(sd){if(Math.random()<.5)return sd;const u=FRU.filter(f=>!G.fd[f[0]]),pool=u.length&&Math.random()<.75?u:FRU;return pool[Math.random()*pool.length|0][0]}
+function near(){for(const v of VIL)if(Math.hypot(G.px-v.x,G.py-v.y)<40)return{t:"v",d:v};
+ for(const p of G.plots)if(Math.hypot(G.px-p.x-p.w/2,G.py-p.y-p.h/2)<48)return{t:"p",d:p};
+ for(const o of ORBS)if(!G.disc.includes(o.n)&&Math.hypot(G.px-o.x,G.py-o.y)<44)return{t:"o",d:o};
+ if(Math.hypot(G.px-480,G.py-200)<54)return{t:"g"};return null}
+function gateTier(){const c=G.disc.length;return c>=26?"Great Bloom!":c>=20?"Starlight (20+)":c>=10?"Dew Spring (10+)":"Dormant ("+c+"/10)"}
+function act(){const t=near();if(!t)return toast("Walk up to a plot, villager, glowing orb or the Ancient Gate.");
+ if(t.t=="p")tend(t.d);else if(t.t=="v")openVil(t.d);else if(t.t=="o")toast("Step onto the glowing orb to meet the spirit!");else toast("⛩️ Ancient Gate — "+gateTier()+". "+G.disc.length+" / 26 spirits found.")}
+function openVil(v){const sp=D[v.sl-1],b=G.bond[v.id]||0;
+ modal(v.name,v.role+" · "+v.zn,"“"+v.quote+"”<br><br><b>Bonded spirit:</b> "+(G.disc.includes(v.sl)?sp.name:"??? (not yet discovered)")+"<br><b>Friendship:</b> ♥ "+b,`<button class="btn p" id="gift">🎁 Gift 1 Dew (+1 ♥) · have ${G.dew}</button>`);
+ $("gift").onclick=()=>{if(G.dew<1)return toast("Need 1 Dew to gift.");G.dew--;G.bond[v.id]=(G.bond[v.id]||0)+1;let ex="";if(G.bond[v.id]>=3&&!G.vg[v.id]){const o=giveObj();if(o){G.vg[v.id]=1;ex=" 🎁 "+o}}save("♥ "+v.name+" smiles! Bond "+G.bond[v.id]+ex);openVil(v)}}
+// ---- trade
+const trades={seeds:()=>{if(G.hv<1)return toast("Need 1 Harvest.");G.hv--;G.seeds+=3;save("Traded 1 Harvest for +3 Seeds")},
+ dew:()=>{if(G.seeds<2)return toast("Need 2 Seeds.");G.seeds-=2;G.dew+=3;save("Traded 2 Seeds for +3 Dew")},
+ pulse:()=>{const g=G.plots.filter(p=>p.st=="g");if(!g.length)return toast("Plant something first.");if(G.dew<2)return toast("Need 2 Dew.");G.dew-=2;g.forEach(p=>{p.pr=1;p.st="r"});save("🌸 Bloom Pulse ripened "+g.length+" plot(s)!")},
+ curio:()=>{if(G.dew<3||G.hv<1)return toast("Needs 3 Dew + 1 Harvest.");const o=giveObj();if(!o)return toast("You own every magical object!");G.dew-=3;G.hv--;save("🎁 Mystery Curio: "+o+"!")},
+ way:()=>{const o=ORBS.find(o=>!G.disc.includes(o.n));if(!o)return toast("Every spirit is found!");const cp=G.ob["Navigation Compass"];if(G.hv<1||(G.dew<1&&!cp))return toast(cp?"Needs 1 Harvest.":"Needs 1 Harvest + 1 Dew.");G.hv--;if(!cp)G.dew--;G.px=o.x;G.py=Math.min(545,o.y+16);discover(o.n)}};
+function breed(){const a=+bpA,b=+bpB;if(!a||!b||a==b)return toast("Choose two different tamed spirits.");if(G.dew<2||G.seeds<1)return toast("Costs 2 Dew + 1 Seed.");
+ if((G.tame[a].bond||0)<30||(G.tame[b].bond||0)<30)return toast("Both spirits need Bond 30+.");
+ G.dew-=2;G.seeds--;G.tame[a].bred=(G.tame[a].bred||0)+1;G.tame[b].bred=(G.tame[b].bred||0)+1;
+ const na=D[a-1].col.split(" ")[0],nb=D[b-1].col.split(" ")[0],nm=na.slice(0,4)+nb.slice(0,4).toLowerCase();
+ G.hyb=[{name:nm,sub:D[a-1].name+" × "+D[b-1].name},...G.hyb.filter(h=>h.name!=nm)];save("🧬 Hatched "+nm+"! A new hybrid spirit.")}
+// ---- quests
+const QS=[["First Sprout","Harvest your first plot.",()=>G.ht>=1,2,2],["Spirit Spotter","Discover 5 spirits.",()=>G.disc.length>=5,3,3],["First Friend","Tame a spirit.",()=>Object.keys(G.tame).length>=1,2,4],
+["Village Friend","Earn 5 total ♥ from villagers.",()=>Object.values(G.bond).reduce((a,b)=>a+b,0)>=5,2,5],["Spirit Collector","Discover 13 spirits.",()=>G.disc.length>=13,5,6],["The Ancient Gate","Discover 20 spirits.",()=>G.disc.length>=20,8,8],["The Great Bloom","Discover all 26 spirits.",()=>G.disc.length>=26,15,15]];
+// ---- tabs / render
+function go(t){tab=t;sig="";document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("hide",s.id!="t-"+t));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));sync(true);scrollTo(0,0)}
+function sync(force){const z=curZone(),n=near();
+ $("h-sp").textContent=G.disc.length+" / 26";$("h-gate").textContent=gateTier();$("h-res").textContent="🌱 "+G.seeds+" · 💧 "+G.dew+" · 🧺 "+G.hv+" · 🧬 "+G.hyb.length;$("h-zone").textContent=z.name;
+ $("t-night").textContent=G.night?"🌙 Night":"☀️ Day";$("t-seed").textContent="🌷 "+SEEDS[G.seed].id;
+ if(tab=="map"){let ti,td;if(!n){ti=z.name;td=z.desc}else if(n.t=="v"){ti=n.d.name+" ("+n.d.role+")";td="♥ "+(G.bond[n.d.id]||0)+" · Tap Act to chat or gift."}else if(n.t=="p"){const p=n.d;ti="Garden Plot "+(p.id+1);td=p.st=="e"?"Empty · Act to plant "+SEEDS[G.seed].id+" (1 Seed)":p.st=="g"?"Growing "+p.sd+" ("+Math.round(p.pr*100)+"%) · Act to water (1 Dew)":"Ready! Act to harvest "+p.sd}else if(n.t=="o"){ti="✨ A glowing orb";td="A garden spirit is nearby… step onto it!"}else{ti="The Ancient Gate";td=gateTier()}
+  $("n-t").textContent=ti;$("n-d").textContent=td;
+  const ph=ZONES.map(q=>`<button class="pill ${q.id==z.id?"on":""}" data-z="${q.id}">${q.name}</button>`).join("");if(ph!==window._ph){window._ph=ph;$("pills").innerHTML=ph}}
+ const s=JSON.stringify([tab,force,G.disc,G.tame,G.bond,G.hyb,G.seeds,G.dew,G.hv,G.q,cur,flt,qry,atl,dexMode,G.fr,G.fd,G.ob,G.plots.map(p=>p.st)]);
+ if(s!==sig||force){sig=s;({dex:rDex,trade:rTrade,quest:rQuest,atlas:rAtlas}[tab]||(()=>{}))()}}
+const known=n=>G.disc.includes(n);
+function list(){return D.filter(c=>{const k=known(c.n);if(flt=="discovered"&&!k)return false;if(flt=="undiscovered"&&k)return false;if(["Common","Uncommon","Rare","Legendary"].includes(flt)&&(!k||c.rn!=flt))return false;
+ if(qry){const q=qry.toLowerCase().replace("#","");if(!(k&&(c.name+c.col).toLowerCase().includes(q))&&!pad(c.n).includes(q))return false}return true}).map(c=>c.n)}
+function rDexSp(){const k=G.disc.length,L=list();if(L.length&&!L.includes(cur))cur=L[0];
+ $("d-cnt").textContent="Discovered: "+k+" / 26"+(k==26?" — COMPLETE":"");$("d-pb").style.width=k/26*100+"%";
+ $("d-great").innerHTML=k==26?'<div class="panel great"><h2>🌈 THE GREAT BLOOM 🌈</h2><i>“The First Garden remembers.”</i><b>26 / 26 — COMPLETE</b></div>':"";
+ $("d-chips").innerHTML=[["all","ALL"],["discovered","DISCOVERED"],["undiscovered","UNDISCOVERED"],["Common","COMMON"],["Uncommon","UNCOMMON"],["Rare","RARE"],["Legendary","LEGENDARY"]].map(f=>`<button class="chip ${flt==f[0]?"on":""}" data-f="${f[0]}">${f[1]}</button>`).join("");
+ $("d-strip").innerHTML=L.map(n=>`<button class="num ${known(n)?"d":""} ${n==cur?"cur":""}" data-n="${n}">${known(n)?"🌸":"❓"} ${pad(n)}</button>`).join("");
+ const cu=$("d-strip").querySelector(".cur");if(cu)$("d-strip").scrollLeft=cu.offsetLeft-90;
+ const el=$("d-card");if(!L.length){el.innerHTML='<div class="panel ctr">🔍 No creatures match.</div>';return}
+ const c=D[cur-1],kk=known(cur),t=G.tame[cur],rn=c.rn,fe=Array.from(c.emo)[0];let h=`<div class="panel entry ${kk?rn:""} ${pop?"pop":""}"><div class="no">#${pad(cur)}</div>`;pop=false;
+ if(kk){const z=ZONES.find(z=>z.sp.includes(String.fromCharCode(64+cur))),bloom=G.plots.some(p=>p.st!="e");
+  h+=`<div class="nm">${fe} ${c.name.toUpperCase()}</div><div class="mut">${c.col}</div><span class="tag ${rn}">${rn} ${"★".repeat(STARS[rn])+"☆".repeat(5-STARS[rn])}</span><span class="tag ok">DISCOVERED</span>
+  <div class="stage"><canvas id="spr" width="72" height="72" class="px"></canvas>${rn=="Legendary"?[10,30,55,75,90].map((x,i)=>`<span class="sp" style="left:${x}%;top:${20+i*12}%;animation-delay:${i*.5}s">✨</span>`).join(""):""}</div>
+  <div class="info"><div><b>Color:</b> ${c.col} ${c.emo}</div><div><b>Size:</b> ${c.size}</div><div><b>Type:</b> ${c.type}</div><div><b>Rarity:</b> ${rn}</div><div><b>Habitat:</b> ${c.hab}</div><div><b>Found near:</b> ${z?z.name:"?"}</div><div><b>Ability:</b><br>${c.ab}</div><div><b>Weakness:</b><br>${c.wk}</div><div><b>Behavior:</b><br>${c.bh}</div>
+  <div><b>Favorite Flower:</b> ${fe} ${c.col}<br><span class="mut">${bloom?"🌱 Your garden is in bloom — it helps attract this spirit.":"Grow plants in your garden to help attract this spirit."}</span></div></div>`;
+  if(t)h+=`<div class="tame"><b>❤️ TAMED</b><div>Nickname: <b>${esc(t.nick)}</b></div><div>Bond: ${t.bond} / 100</div><div class="bar"><i style="width:${t.bond}%"></i></div><div class="mut">Hatchlings bred: ${t.bred||0}</div>
+   <div class="acts"><button class="btn big" data-a="feed">🍓 Feed</button><button class="btn big" data-a="int">💕 Interact</button><button class="btn big" data-a="breed">🧬 Breed</button><button class="btn big" data-a="ren">✏️ Rename</button></div></div>`;
+  else h+=`<button class="btn p big w" data-a="tame">🤝 Tame (${COST[rn]} 🌱 seeds)</button>`}
+ else h+=`<div class="nm">UNKNOWN CREATURE</div><div class="mut">?????</div><span class="tag">???</span><span class="tag">UNDISCOVERED</span><div class="stage sil"><canvas id="spr" width="72" height="72" class="px"></canvas><div class="qm">❓</div></div><div class="quote">“You haven't encountered this garden spirit yet.”</div>`;
+ h+=`<div class="acts"><button class="btn big p" data-a="prev">◀ PREVIOUS</button><button class="btn big p" data-a="next">NEXT ▶</button></div></div>`;el.innerHTML=h;startSprite(cur,c)}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function rTrade(){const tm=Object.keys(G.tame).map(Number),opt=(v)=>tm.map(n=>`<option value="${n}" ${n==v?"selected":""}>${esc(G.tame[n].nick)} (${D[n-1].col})</option>`).join("");
+ if(!tm.includes(+bpA))bpA=tm[0]||"";if(!tm.includes(+bpB)||bpB==bpA)bpB=tm.find(n=>n!=bpA)||"";
+ const row=(t,d,id,l,ok)=>`<div class="row"><div><b>${t}</b><div class="mut">${d}</div></div><button class="btn" data-tr="${id}" ${ok?"":"disabled"}>${l}</button></div>`;
+ $("t-trade").innerHTML=`<div class="panel"><h2>⚖️ Garden Trade Stall</h2>`+row("🌱 Seed Bundle (+3 Seeds)","Cost: 1 Harvest","seeds","Trade",G.hv>=1)+row("💧 Spring Dew Vial (+3 Dew)","Cost: 2 Seeds","dew","Trade",G.seeds>=2)+row("🌸 Sunpetal Bloom Pulse","Ripens all growing plots · 2 Dew","pulse","Use",G.dew>=2&&G.plots.some(p=>p.st=="g"))+row("🧭 Spirit Wayfinder","Finds the next wild spirit · 1 Harvest + 1 Dew","way","Use",G.hv>=1&&(G.dew>=1||G.ob["Navigation Compass"])&&G.disc.length<26)+row("🎁 Mystery Curio","A random magical object · 3 Dew + 1 Harvest","curio","Open",G.dew>=3&&G.hv>=1&&Object.keys(G.ob).length<26)+`</div>
+ <div class="panel"><h2>🧬 Hybrid Spirit Mix</h2><p class="mut">Pair two tamed spirits (Bond 30+). Cost: 2 Dew + 1 Seed.</p>`+(tm.length<2?`<p>Tame two spirits in the 🌸 Floral Dex to unlock breeding.</p>`:`<select id="bA">${opt(+bpA)}</select><select id="bB">${opt(+bpB)}</select><button class="btn p big w" id="bgo" ${G.dew>=2&&G.seeds>=1?"":"disabled"}>✨ Breed Hybrid</button>`)+
+ `<h3>Hatched hybrids (${G.hyb.length})</h3>`+(G.hyb.map(h=>`<div class="row"><b>🌷 ${esc(h.name)}</b><span class="mut">${esc(h.sub)}</span></div>`).join("")||`<p class="mut">None yet.</p>`)+`</div>`;
+ document.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>trades[b.dataset.tr]());
+ if($("bA")){$("bA").onchange=e=>bpA=e.target.value;$("bB").onchange=e=>bpB=e.target.value;$("bgo").onclick=()=>{bpA=$("bA").value;bpB=$("bB").value;breed()}}}
+function rQuest(){$("t-quest").innerHTML=`<div class="panel"><h2>📜 Quest Journal</h2><p class="mut">Complete goals to earn Seeds and Dew.</p>`+QS.map((q,i)=>{const done=G.q[i],ok=q[2]();return `<div class="row"><div><b>${done?"✅":"📜"} ${q[0]}</b><div class="mut">${q[1]} · Reward: ${q[3]} 🌱 ${q[4]} 💧 🎁</div></div>${done?"":`<button class="btn p" data-q="${i}" ${ok?"":"disabled"}>Claim</button>`}</div>`}).join("")+`</div>`;
+ document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=QS[b.dataset.q];if(!q[2]())return;G.q[b.dataset.q]=1;G.seeds+=q[3];G.dew+=q[4];const ob=giveObj();save("📜 Quest complete: "+q[0]+"!"+(ob?" 🎁 "+ob:""))})}
+function rAtlas(){const z=zoneOf(atl);$("t-atlas").innerHTML=`<div class="panel"><h2>🗺️ Floravia Atlas</h2><p class="mut">Six villages around the First Garden.</p><div class="strip">${ZONES.map(q=>`<button class="pill ${q.id==atl?"on":""}" data-at="${q.id}">${q.name}</button>`).join("")}</div></div>
+ <div class="panel"><h2>${z.name}</h2><p>${z.desc}</p><button class="btn" data-z="${z.id}">🧭 Travel here</button>
+ ${z.sp?`<h3>Spirits found here</h3><div>${[...z.sp].map(l=>{const n=LN(l);return known(n)?`<span class="tag ok" data-dx="${n}">${Array.from(D[n-1].emo)[0]} ${D[n-1].name.replace("The ","")}</span>`:`<span class="tag">❓ ???</span>`}).join("")}</div>`:""}
+ ${z.folk.length?`<h3>Meet the folk</h3>`+VIL.filter(v=>v.z==z.id).map(v=>`<div class="row"><div><b>${v.name}</b><div class="mut">${v.role}</div></div><button class="btn" data-v="${v.id}">♥ ${G.bond[v.id]||0} Chat</button></div>`).join(""):""}</div>`;
+ document.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{atl=b.dataset.at;sync(true)});
+ document.querySelectorAll("[data-dx]").forEach(b=>b.onclick=()=>{cur=+b.dataset.dx;flt="all";qry="";dexMode="sp";go("dex")});
+ document.querySelectorAll("#t-atlas [data-v]").forEach(b=>b.onclick=()=>openVil(VIL.find(v=>v.id==b.dataset.v)))}
+function travel(id){const z=zoneOf(id);G.px=z.x+z.w/2;G.py=z.y+z.h*.5;G.bx=G.px-24;G.by=G.py+8;mv=null;if(tab!="map")go("map");save("🧭 Traveled to "+z.name)}
+// ---- events
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.z)return travel(d.z);if(d.t&&b.closest("#tabs"))return go(d.t);
+ if(d.f){flt=d.f;sync(true);return}if(d.dm){dexMode=d.dm;sync(true);return}if(d.it){showItem(d.it);return}if(d.n){cur=+d.n;sync(true);return}
+ if(b.id=="mclose")return closeModal();
+ const t=G.tame[cur],c=D[cur-1];
+ switch(d.a){case"prev":case"next":{const L=list();if(L.length){cur=L[(L.indexOf(cur)+(d.a=="next"?1:-1)+L.length)%L.length];sync(true)}break}
+ case"tame":{const cost=COST[c.rn];if(G.seeds<cost)return toast("Need "+cost+" Seeds to tame.");G.seeds-=cost;G.tame[cur]={nick:c.name.split(" ").pop(),bond:10,bred:0};save("❤️ "+c.name+" now trusts you!");break}
+ case"feed":{const fk=Object.keys(G.fr).find(k=>G.fr[k]>0);if(fk){G.fr[fk]--;t.bond=Math.min(100,t.bond+8);save("🍓 Fed "+fk+"! +8 bond")}else{if(G.dew<1)return toast("Need a fruit or 1 Dew to feed.");G.dew--;t.bond=Math.min(100,t.bond+5);save("🍓 Yum! +5 bond")}break}
+ case"int":t.bond=Math.min(100,t.bond+2);save("💕 They nuzzle you. +2 bond");break;
+ case"ren":{const n=prompt("New nickname:",t.nick);if(n&&n.trim()){t.nick=n.trim().slice(0,16);save()}break}
+ case"pet":petBl();break;
+ case"breed":bpA=String(cur);bpB="";go("trade");toast("Choose a partner, then press Breed Hybrid.");break}});
+$("dq").addEventListener("input",e=>{qry=e.target.value.trim();sync(true)});
+$("t-action").onclick=act;$("n-act").onclick=act;
+$("t-seed").onclick=()=>{G.seed=(G.seed+1)%SEEDS.length;save()};$("t-night").onclick=()=>{G.night=!G.night;save(G.night?"🌙 Night falls":"☀️ Daylight")};
+$("t-reset").onclick=()=>{if(confirm("Erase all Floravia progress?")){G=def();seenN=0;cur=1;save("Fresh start!")}};
+$("modal").addEventListener("click",e=>{if(e.target.id=="modal")closeModal()});
+// ---- movement / canvas
+const cv=$("cv"),cx=cv.getContext("2d"),down=new Set();let mv=null;
+function setDir(d,on){on?(down.add(d),mv=null):down.delete(d);document.querySelectorAll('.dp[data-d="'+d+'"]').forEach(b=>b.classList.toggle("pr",on))}
+const KM={w:"up",arrowup:"up",s:"down",arrowdown:"down",a:"left",arrowleft:"left",d:"right",arrowright:"right"};
+addEventListener("keydown",e=>{if(tab!="map"||e.target.tagName=="INPUT"||$("modal").classList.contains("open"))return;const k=e.key.toLowerCase();if(KM[k]){e.preventDefault();setDir(KM[k],true)}else if(k=="e"||k==" "){e.preventDefault();act()}});
+addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(KM[k])setDir(KM[k],false)});
+document.querySelectorAll(".dp").forEach(b=>{const d=b.dataset.d;b.addEventListener("pointerdown",e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}setDir(d,true)});["pointerup","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>setDir(d,false)))});
+cv.addEventListener("click",e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*cv.width,y=(e.clientY-r.top)/r.height*cv.height;
+ const p=G.plots.find(p=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h);if(p&&Math.hypot(G.px-p.x-p.w/2,G.py-p.y-p.h/2)<80)return tend(p);
+ const v=VIL.find(v=>Math.hypot(x-v.x,y-v.y)<20);if(v&&Math.hypot(G.px-v.x,G.py-v.y)<70)return openVil(v);
+ mv={x:Math.max(30,Math.min(930,x)),y:Math.max(30,Math.min(552,y))}});
+function step(dt){G.plots.forEach(p=>{if(p.st=="g"){p.pr=Math.min(1,p.pr+dt/SEEDS.find(s=>s.id==p.sd).g*(p.w?1.45:1)*(G.ob["Hourglass Bloom"]?1.25:1));if(p.pr>=1)p.st="r"}});
+ let vx=(down.has("right")?1:0)-(down.has("left")?1:0),vy=(down.has("down")?1:0)-(down.has("up")?1:0);const sp=185;
+ if(vx||vy){const l=Math.hypot(vx,vy);G.px=Math.max(30,Math.min(930,G.px+vx/l*sp*dt));G.py=Math.max(30,Math.min(552,G.py+vy/l*sp*dt))}
+ else if(mv){const dx=mv.x-G.px,dy=mv.y-G.py,d=Math.hypot(dx,dy);if(d>4){const s=Math.min(d,sp*dt);G.px+=dx/d*s;G.py+=dy/d*s}else mv=null}
+ for(const o of ORBS)if(!G.disc.includes(o.n)&&Math.hypot(G.px-o.x,G.py-o.y)<(G.ob["Folding Lantern"]?38:24))discover(o.n);
+ G.bx+=(G.px-24-G.bx)*Math.min(1,dt*7);G.by+=(G.py+8-G.by)*Math.min(1,dt*7)}
+function draw(t){const N=G.night;cx.clearRect(0,0,960,580);cx.fillStyle=N?"#2a0f1c":"#e9b1bf";cx.fillRect(0,0,960,580);
+ cx.strokeStyle=N?"#6b2a40":"#f6d6dc";cx.lineWidth=22;cx.lineCap="round";ZONES.slice(1).forEach(z=>{cx.beginPath();cx.moveTo(480,287);cx.lineTo(z.x+z.w/2,z.y+z.h/2);cx.stroke()});
+ ZONES.forEach(z=>{cx.fillStyle=N?z.cn:z.cd;cx.beginPath();cx.roundRect(z.x,z.y,z.w,z.h,16);cx.fill();cx.lineWidth=3;cx.strokeStyle=z.ac;cx.stroke();cx.fillStyle=N?"#ffe0e6":"#4a1224";cx.font="bold 13px Georgia,serif";cx.textAlign="center";cx.fillText(z.name,z.x+z.w/2,z.y+18)});
+ cx.fillStyle="#5a1426";cx.fillRect(435,186,90,26);cx.fillStyle="#ffd0da";cx.font="bold 11px sans-serif";cx.fillText("⛩️ Ancient Gate",480,203);
+ G.plots.forEach((p,i)=>{cx.fillStyle=p.w?"#68442e":"#8b5e3c";cx.fillRect(p.x,p.y,p.w,p.h);cx.strokeStyle="#3a0a18";cx.lineWidth=2;cx.strokeRect(p.x,p.y,p.w,p.h);cx.fillStyle="#fff3ed";cx.font="bold 10px sans-serif";cx.textAlign="left";cx.fillText("P"+(i+1),p.x+5,p.y+12);
+  if(p.st!="e"){cx.fillStyle=SEEDS.find(s=>s.id==p.sd).c;cx.beginPath();cx.arc(p.x+26,p.y+25,p.st=="r"?10+Math.sin(t*5)*1.5:4+p.pr*7,0,6.3);cx.fill()}});
+ VIL.forEach(v=>{cx.fillStyle="#ffc2d1";cx.beginPath();cx.arc(v.x,v.y,8,0,6.3);cx.fill();cx.strokeStyle="#8b1f3f";cx.lineWidth=2;cx.stroke();cx.fillStyle=N?"#ffe0e6":"#4a1224";cx.font="bold 10px sans-serif";cx.textAlign="center";cx.fillText(v.name.split(" ")[0],v.x,v.y-12)});
+ ORBS.forEach(o=>{if(G.disc.includes(o.n))return;const b=Math.sin(t*3.5+o.x)*2.5;cx.fillStyle="rgba(255,255,255,.35)";cx.beginPath();cx.arc(o.x,o.y+b,13,0,6.3);cx.fill();cx.fillStyle=D[o.n-1].hex;cx.beginPath();cx.arc(o.x,o.y+b,8,0,6.3);cx.fill();cx.strokeStyle="#fff";cx.lineWidth=2;cx.stroke();cx.fillStyle="#fff";cx.font="bold 10px sans-serif";cx.textAlign="center";cx.fillText("?",o.x,o.y+b+3.5)});
+ cx.fillStyle="#f472b6";cx.beginPath();cx.arc(G.bx,G.by-7,5,0,6.3);cx.fill();cx.fillStyle="#fff2e6";cx.beginPath();cx.arc(G.bx,G.by,8,0,6.3);cx.fill();
+ cx.fillStyle="#8b1f3f";cx.beginPath();cx.arc(G.px,G.py,11,0,6.3);cx.fill();cx.strokeStyle="#fff3ed";cx.lineWidth=2.5;cx.stroke();
+ if(N){cx.fillStyle="rgba(30,4,14,.3)";cx.fillRect(0,0,960,580)}}
+let last=performance.now(),ls=0,lsv=0;
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(tab=="map"){step(dt);draw(now/1000)}else step(dt);if(now-ls>300){ls=now;sync()}if(now-lsv>5000){lsv=now;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}requestAnimationFrame(loop)}
+const TY="Fairy/Fox,Dragon,Fairy,Normal/Ghost,Flying,Normal,Dragon,Fox,Wolf,Dragon,Grass,Griffin,Dragon,Deer,Salamander,Rabbit,Butterfly,Cat,Owlbear,Seahorse,Dragon,Wyvern,Fae,Sprite,Pixie,Goblin".split(",");D.forEach((c,i)=>c.type=TY[i]);
+DR.bloom=(c,d,l,o)=>ST("M62 150C30 152 22 122 42 106","#7cc47f",10)+P("M32 108l-16-10 20-2z","#5aa85c")+[80,98,122,140].map(x=>R(x,152,10,22,"#fff3dc")).join("")+El(104,138,42,28,"#fff3dc")+El(104,150,28,13,"#efe3c4")+P("M74 130C84 110 106 110 116 126 100 138 86 140 74 130Z","#7cc47f")+P("M70 122l-22-10 16 20z","#5aa85c")+C(142,108,30,"#fff3dc")+P("M118 92l-14-28 24 12zM164 90l10-28 6 26z","#7cc47f")+El(142,84,27,12,"#7cc47f")+Fl(138,58,13,"#ff9ec6")+`<g class="eye">${C(152,110,9,"#5a2d4a")}${C(155,106,3,"#fff")}</g>`+C(168,120,5,"#ffb8d9","opacity=\".8\"")+ST("M160 124q5 4 10 0","#5a2d4a",2);
+const BL={hex:"#fff3dc",ty:"bloom",o:{}};
+const FRU="Astralberry|🫐|A starry berry that glows at night.\nBloomapple|🍎|A sweet apple that makes flowers bloom nearby.\nCloudberry|🟠|A soft, golden berry said to taste like sunshine.\nDewmelon|🍉|A juicy melon that holds refreshing dew magic.\nEmberfruit|🍅|A warm fruit that gives gentle heat and energy.\nFrostberry|❄️|A cool berry that brings a calming chill.\nGlowfig|🟣|A luminous fig that glows from within.\nHoneyplum|🍑|A rich, honey-sweet plum that attracts friendly creatures.\nIllumaberry|✨|A glowing berry that lights dark places.\nJuniberry|⚪|A crisp berry with a hint of summer breeze.\nKiwifern|🥝|A fuzzy fruit that restores stamina.\nLotusberry|🪷|A rare berry that purifies water and restores vitality.\nMoonberry|🌙|A nocturnal berry that enhances dreams.\nNectarpear|🍐|A fragrant pear filled with floral nectar.\nOrchidfruit|🌺|A delicate fruit that boosts the growth of flowers.\nPetalberry|🌸|A soft berry that scatters flower petals when opened.\nQuillfruit|🪶|A spiky-shelled fruit with a crisp, refreshing taste.\nRosaberry|🌹|A romantic berry said to strengthen bonds.\nStardrop|⭐|A luminous fruit that sparkles like the night sky.\nThornberry|🍓|A bold, tangy berry with a protective thorny skin.\nUmberfruit|🌰|An earthy, rich fruit that grounds and steadies the heart.\nVinetip|🍇|A sweet vine fruit that grows in cascading clusters.\nWisteriaberry|💜|A sweet vine berry with a calming floral scent.\nXanaberry|🫧|A mysterious berry that revives forgotten magic.\nYarrowfruit|🌼|A bright fruit that restores energy and focus.\nZephyrberry|🌀|A light, airy berry that makes you feel a little lighter.".split("\n").map(s=>s.split("|"));
+const OBJ="Astrolabe|🪐|A star map that helps find hidden places.\nBelladonna Bottle|🧪|A vintage vial that can store and preserve magical essences.\nCrystal Ball|🔮|A scrying orb that shows glimpses of other places and times.\nDreamcatcher|🕸️|A woven charm that catches restless dreams and turns them peaceful.\nEnchanted Quill|🪶|A quill that writes with a touch of living magic.\nFolding Lantern|🏮|A portable lantern that blooms with light and flowers.\nGarden Trowel|🥄|A special trowel that helps plants grow faster and healthier.\nHourglass Bloom|⏳|A timepiece that can speed up or slow down the growth of plants.\nInkstone|🖋️|A magical inkstone that never runs dry.\nJingle Bell|🔔|A cheerful bell that can call friendly creatures from afar.\nKeyflower|🗝️|A key that can open flower-locked doors and ancient garden gates.\nLocket|💝|A keepsake that can hold a memory, feeling, or small magic.\nMusic Box|🎵|A box that plays songs which encourage flowers to bloom.\nNavigation Compass|🧭|A compass that always points toward a place of natural magic.\nOracle Cards|🃏|A set of cards that offer guidance, insight, and gentle prophecy.\nPocket Mirror|🪞|A mirror that can reveal hidden things, illusions, or true forms.\nQuest Journal|📖|A living journal that records discoveries, creatures, and quests.\nRoot Charm|🌿|A charm that strengthens your connection to the land.\nSundial|☀️|A floral sundial that tracks the sun and the seasons.\nTeacup of Bloom|🍵|A teacup that brews soothing, flower-infused tea with mild magical effects.\nUmbrella Blossom|☂️|A graceful umbrella that can call gentle rain and protect from harsh sun.\nVial of Vigor|🧴|A small vial that restores energy and stamina.\nWind Chime|🎐|A chime that brings calm winds and pleasant weather.\nXylophone Leaves|🎶|A musical instrument made from living leaves with a gentle, magical tone.\nYarn of Yore|🧶|A shimmering yarn said to weave small wonders into reality.\nZephyr Feather|🕊️|A light feather that grants a brief, gentle lift on the wind.".split("\n").map(s=>s.split("|"));
+const PERK={"Garden Trowel":"⚡ Perk: +1 Seed on every harvest.","Hourglass Bloom":"⚡ Perk: plants grow 25% faster.","Navigation Compass":"⚡ Perk: Spirit Wayfinder needs no Dew.","Folding Lantern":"⚡ Perk: you collect spirit orbs from farther away."};
+function giveObj(){const u=OBJ.filter(o=>!G.ob[o[0]]);if(!u.length)return null;const o=u[Math.random()*u.length|0][0];G.ob[o]=1;return o}
+function showItem(s){const[m,i]=s.split(":"),x=(m=="fr"?FRU:OBJ)[+i],own=(m=="fr"?G.fd:G.ob)[x[0]];
+ if(!own)return toast(m=="fr"?"Not found yet — harvest plants to discover new fruits!":"Not found yet — try quests, villager friendship, or a Mystery Curio!");
+ modal(x[0],(m=="fr"?"Enchanted Fruit":"Magical Object")+" · "+String.fromCharCode(65+ +i),'<span style="font-size:60px">'+x[1]+"</span><br>"+x[2]+"<br><br>"+(m=="fr"?"Owned: ×"+(G.fr[x[0]]||0)+"<br>Feed one to a tamed spirit for +8 bond.":PERK[x[0]]||"A little piece of Floravia's magic."))}
+function petBl(){const n=Date.now();if(n-G.bpt<60000)return toast("Bloomling is happily snoozing… try again in a minute.");G.bpt=n;G.dew++;save("🌸 Bloomling made a flower bloom! +1 Dew")}
+function rDex(){$("d-modes").innerHTML=[["sp","🌸 Spirits"],["bl","🌱 Bloomling"],["fr","🍓 Fruits"],["ob","🔮 Objects"]].map(m=>`<button class="chip ${dexMode==m[0]?"on":""}" data-dm="${m[0]}">${m[1]}</button>`).join("");
+ $("d-filter").classList.toggle("hide",dexMode!="sp");if(dexMode=="sp")return rDexSp();
+ const el=$("d-card");
+ if(dexMode=="bl"){$("d-cnt").textContent="Special Companion";$("d-pb").style.width="100%";
+  el.innerHTML=`<div class="panel entry"><div class="no">Special Companion</div><div class="nm">🌸 BLOOMLING</div><div class="mut"><i>The Garden Sprout</i></div><span class="tag ok">ALWAYS BY YOUR SIDE</span><span class="tag">Type: Grass</span>
+  <div class="stage"><canvas id="spr" width="72" height="72" class="px"></canvas></div>
+  <div class="info"><div><b>Height:</b> 4–6 in (10–15 cm)</div><div><b>Rarity:</b> ★★★☆☆ Common</div><div><b>Habitat:</b> Meadows, gardens, flower fields, and enchanted groves</div>
+  <div><b>Abilities:</b><br>🌸 Bloom Magic — heals small plants<br>🌸 Petal Play — creates a trail of flowers<br>🌸 Garden Friend — calms other creatures</div><div><b>Weakness:</b><br>🔥 Fire and extreme heat</div>
+  <div><b>Description:</b><br>Bloomling is a gentle, curious spirit born from the heart of the First Garden. With a flower always blooming on its head, it spreads happiness wherever it goes. It's said that if you befriend a Bloomling, your garden will never stop growing.</div>
+  <div><b>Fun Facts:</b><br>⭐ Bloomlings can make flowers bloom just by being nearby!<br>⭐ They often follow kind travelers.<br>⭐ Some say they are the smallest guardians of the First Garden.</div>
+  <div><b>Colors:</b><br>${["#f2679c","#f79ab8","#fbd3b8","#8ccf7a","#5a9e5a","#5b5b40"].map(c=>`<span class="dot" style="background:${c}"></span>`).join("")}</div></div>
+  <div class="quote">“A little flower… with a big heart.”</div><button class="btn p big w" data-a="pet">🌸 Pet Bloomling (+1 💧)</button></div>`;startSprite("bl",BL);return}
+ const fr=dexMode=="fr",L=fr?FRU:OBJ,own=fr?G.fd:G.ob,n=L.filter(x=>own[x[0]]).length;
+ $("d-cnt").textContent=(fr?"Fruits & Berries: ":"Magical Objects: ")+n+" / 26";$("d-pb").style.width=n/26*100+"%";
+ el.innerHTML=`<div class="panel"><div class="grid3">`+L.map((x,i)=>{const k=own[x[0]];return `<button class="tile ${k?"d":""}" data-it="${dexMode}:${i}"><span class="em">${k?x[1]:"❓"}</span><b>${String.fromCharCode(65+i)} · ${k?x[0]:"???"}</b>${fr&&k?`<i>×${G.fr[x[0]]||0}</i>`:""}</button>`}).join("")+`</div><p class="mut">${fr?"Harvest your plants to discover fruits. Feed them to tamed spirits for +8 bond.":"Earn objects from quests, villager friendship (♥ 3), and Mystery Curios at the Trade Stall."}</p></div>`}
+// ---- pixel sprites: rasterize the vector art small, threshold, posterize and outline it
+const FRM={};let spTok=0,spr=null,sf=0;const S=72;
+function pix(im){const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(im,0,0,S,S);
+ try{const d=x.getImageData(0,0,S,S),a=d.data,m=new Uint8Array(S*S);
+  for(let i=0;i<S*S;i++){const j=i*4;if(a[j+3]>120){m[i]=1;a[j]=(a[j]/40|0)*40+20;a[j+1]=(a[j+1]/40|0)*40+20;a[j+2]=(a[j+2]/40|0)*40+20;a[j+3]=255}else a[j+3]=0}
+  for(let y=0;y<S;y++)for(let X=0;X<S;X++){const i=y*S+X;if(m[i])continue;if((X>0&&m[i-1])||(X<S-1&&m[i+1])||(y>0&&m[i-S])||(y<S-1&&m[i+S])){const j=i*4;a[j]=42;a[j+1]=10;a[j+2]=24;a[j+3]=255}}
+  x.putImageData(d,0,0)}catch(e){}return c}
+function getFrames(key,c,cb){if(FRM[key])return cb(FRM[key]);
+ const base=art(c).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="'+S+'" height="'+S+'" ');
+ const st=["",'<style>.wing{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.8) rotate(-5deg)}.sw{transform-origin:75px 125px;transform:rotate(7deg)}</style>','<style>.eye{transform-box:fill-box;transform-origin:center;transform:scaleY(.1)}</style>'];
+ const out=[];let n=0;const fin=()=>{if(++n==3&&out[0]){FRM[key]=[out[0],out[1]||out[0],out[2]||out[0]];cb(FRM[key])}};
+ st.forEach((s,i)=>{const im=new Image();im.onload=()=>{out[i]=pix(im);fin()};im.onerror=fin;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(base.replace(">",">"+s))})}
+function blit(){if(!spr)return;const el=$("spr");if(!el||!el.getContext)return;const f=spr[sf==7?2:sf%2],x=el.getContext("2d");x.clearRect(0,0,S,S);x.drawImage(f,0,0)}
+function startSprite(key,c){spr=null;const tk=++spTok;getFrames(key,c,fr=>{if(tk==spTok){spr=fr;blit()}})}
+setInterval(()=>{sf=(sf+1)%8;if(tab=="dex")blit()},330);
+
+go("map");requestAnimationFrame(loop);
+
+</script></body></html>

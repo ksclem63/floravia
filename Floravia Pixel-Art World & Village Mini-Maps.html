@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Floravia — Pixel-Art Main Map &amp; Village Mini-Maps</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-lavender: #f4e5f7;
+    --header-pink: #f8cfe4;
+    --header-border: #82528f;
+    --card-cream: #fff3ed;
+    --card-border: #c69bd2;
+    --text-primary: #44275e;
+    --text-heading: #713c83;
+    --parchment-bg: #f5e2c0;
+    --parchment-border: #6e4626;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--bg-lavender);
+    background-image:
+      radial-gradient(#e4c7ee 1.5px, transparent 1.5px),
+      radial-gradient(#f9d8ec 1.5px, var(--bg-lavender) 1.5px);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+    color: var(--text-primary);
+    font-family: Georgia, 'Times New Roman', serif;
+    margin: 0;
+    padding: 12px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .ui-sans {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .floravia-header {
+    background: linear-gradient(180deg, #fce2ef 0%, var(--header-pink) 100%);
+    border: 4px solid var(--header-border);
+    border-radius: 18px;
+    padding: 14px 18px;
+    box-shadow:
+      0 6px 0 rgba(130, 82, 143, 0.22),
+      inset 0 2px 0 rgba(255, 255, 255, 0.75);
+  }
+
+  .cozy-panel {
+    background: var(--card-cream);
+    border: 3px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 4px 0 rgba(198, 155, 210, 0.45);
+  }
+
+  .map-tab {
+    background: #fffaf6;
+    color: #673778;
+    border: 2.5px solid var(--card-border);
+    border-radius: 11px;
+    padding: 7px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(198, 155, 210, 0.5);
+    transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .map-tab:hover {
+    transform: translateY(-1px);
+    background: #fde5f2;
+    border-color: var(--header-border);
+  }
+
+  .map-tab.active {
+    background: var(--text-heading);
+    color: #fff9fd;
+    border-color: var(--text-primary);
+    box-shadow: 0 3px 0 var(--text-primary);
+  }
+
+  .pixel-btn {
+    background: linear-gradient(180deg, #fff9fc 0%, #f8cfe4 100%);
+    color: var(--text-primary);
+    border: 2.5px solid var(--header-border);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(130, 82, 143, 0.28);
+    transition: transform 0.08s ease;
+  }
+
+  .pixel-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(130, 82, 143, 0.28);
+  }
+
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    border: 4px solid var(--header-border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #1d63b8;
+    box-shadow: 0 7px 0 rgba(130, 82, 143, 0.26);
+  }
+
+  canvas#map-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1.5px solid #44275e;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .landmark-btn {
+    background: #fffaf6;
+    border: 2px solid #d7b8e3;
+    border-radius: 12px;
+    padding: 9px 11px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .landmark-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--header-border);
+    background: #fdeef7;
+  }
+</style>
+</head>
+
+<body>
+<div class="app-shell">
+
+  <!-- Header & Top Bar -->
+  <header class="floravia-header">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold m-0" style="color: #673778;">
+          🗺️ Floravia: Pixel-Art World &amp; Village Mini-Maps
+        </h1>
+        <p class="text-xs sm:text-sm mt-1 mb-0" style="color: #713c83;">
+          Click any region banner on the Main Island Map to open its standalone village mini-map, or pick a tab below.
+        </p>
+      </div>
+
+      <div class="ui-sans flex flex-wrap items-center gap-2">
+        <button id="btn-back-main" type="button" class="pixel-btn hidden">
+          ← Back to Main Map
+        </button>
+        <button id="btn-toggle-time" type="button" class="pixel-btn">
+          <span id="time-icon">☀️</span> <span id="time-label">Daylight</span>
+        </button>
+        <button id="btn-toggle-labels" type="button" class="pixel-btn">
+          🏷️ Labels: <span id="labels-state">On</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Map Selector Tabs -->
+    <nav id="map-tabs" class="mt-3 pt-3 flex flex-wrap gap-2" style="border-top: 2px dashed rgba(130, 82, 143, 0.35);" aria-label="Select Main Map or Village Mini-Map"></nav>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- Left 8 Cols: Crisp Pixel-Art Map Canvas -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+      <div class="canvas-frame">
+        <canvas id="map-canvas" width="960" height="600"></canvas>
+      </div>
+
+      <!-- Mini Status & Quick Hint Bar -->
+      <div class="cozy-panel ui-sans flex flex-wrap items-center justify-between gap-2 text-xs font-semibold" style="color: #44275e;">
+        <div>
+          Viewing: <strong id="viewing-title" style="color: #673778;">Main Island Map</strong>
+          <span class="mx-1.5 opacity-50">•</span>
+          <span id="viewing-hint">Click a village banner to zoom into its standalone mini-map.</span>
+        </div>
+        <div id="hover-readout" class="px-2.5 py-1 rounded-full" style="background: #f8cfe4; color: #673778; border: 1.5px solid #c69bd2;">
+          Hover or click map spots
+        </div>
+      </div>
+    </section>
+
+    <!-- Right 4 Cols: Map Details, Landmarks & Connections -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+      <div class="cozy-panel">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div>
+            <span id="info-badge" class="ui-sans inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full" style="background: #f8cfe4; color: #673778; border: 1.5px solid #c69bd2;">
+              World Overview
+            </span>
+            <h2 id="info-title" class="text-xl font-bold mt-1.5 mb-0" style="color: #673778;">
+              Floravia Island
+            </h2>
+          </div>
+        </div>
+        <p id="info-desc" class="ui-sans text-xs sm:text-sm leading-relaxed m-0" style="color: #44275e;">
+          A lush floating blossom archipelago surrounded by sapphire seas, rivers, waterfalls, and ancient stone arches. The First Garden rests at the heart of the island, connecting all six villages by cobblestone trails.
+        </p>
+
+        <div id="info-meta" class="ui-sans mt-3 pt-3 text-xs space-y-1" style="border-top: 2px dashed #e2c5eb; color: #44275e;"></div>
+      </div>
+
+      <!-- Interactive Landmarks / Regions List -->
+      <div class="cozy-panel ui-sans">
+        <h3 id="list-heading" class="text-sm font-bold uppercase tracking-wider m-0 mb-2.5" style="color: #713c83;">
+          Regions on This Map
+        </h3>
+        <div id="landmarks-list" class="flex flex-col gap-2 text-xs"></div>
+      </div>
+
+      <!-- Map Legend -->
+      <div class="cozy-panel ui-sans">
+        <h3 class="text-xs font-bold uppercase tracking-wider m-0 mb-2" style="color: #713c83;">
+          Pixel-Art Key
+        </h3>
+        <div class="grid grid-cols-2 gap-2 text-xs" style="color: #44275e;">
+          <div class="flex items-center gap-1.5"><span class="legend-dot" style="background:#ebd1a3;"></span> Cobblestone Path</div>
+          <div class="flex items-center gap-1.5"><span class="legend-dot" style="background:#46b5f5;"></span> Rivers &amp; Springs</div>
+          <div class="flex items-center gap-1.5"><span class="legend-dot" style="background:#f472b6;"></span> Blossom Trees</div>
+          <div class="flex items-center gap-1.5"><span class="legend-dot" style="background:#9d5cf2;"></span> Crystal / Magic</div>
+          <div class="flex items-center gap-1.5"><span class="legend-dot" style="background:#f5e2c0;"></span> Map Banner</div>
+          <div class="flex items-center gap-1.5"><span class="legend-dot" style="background:#8b5e3c;"></span> Wood Bridges</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="text-center py-5 text-xs ui-sans" style="color: #713c83;">
+    🌸 Floravia: The First Garden — Procedural Pixel-Art Main Map &amp; 7 Standalone Village Mini-Maps
+  </footer>
+</div>
+
+<script>
+/* ============================================================================
+   1. MAP DATA: Main Island + 7 Standalone Village Mini-Maps
+   ============================================================================ */
+const MAPS = {
+  main: {
+    id: "main",
+    tabLabel: "🗺️ Main Island",
+    title: "Floravia Island",
+    badge: "Main World Map",
+    desc: "A lush pixel-art island surrounded by sparkling ocean waters and tiny islets. Cobblestone trails radiate outward from The First Garden to all six surrounding villages, crystal caves, and alpine peaks.",
+    meta: [
+      "<strong>Center:</strong> The First Garden (Great Pink Blossom Tree & Fountain)",
+      "<strong>Villages:</strong> 6 connected biomes + central sanctuary",
+      "<strong>Tip:</strong> Click any parchment banner on the map to zoom into its village mini-map."
+    ],
+    regions: [
+      { id: "first-garden", name: "The First Garden", x: 480, y: 315, rx: 105, ry: 72, tag: "Center Sanctuary", detail: "The glowing pink blossom tree, circular fountain plaza, and heart of all trails." },
+      { id: "whispering-meadows", name: "Whispering Meadows", x: 222, y: 205, rx: 105, ry: 70, tag: "West · 18 Folk", detail: "Sunny wildflower fields, wooden windmill, flower cottages, and farm paths." },
+      { id: "starfall-highlands", name: "Starfall Highlands", x: 480, y: 105, rx: 100, ry: 68, tag: "North · 15 Folk", detail: "Snow-capped peaks, purple-roofed observatory castle, and alpine bridges." },
+      { id: "crystaldeep-caverns", name: "Crystaldeep Caverns", x: 752, y: 138, rx: 108, ry: 74, tag: "Northeast · 15 Folk", detail: "Glowing amethyst crystal spires, waterfall cliff, and arched purple cavern gate." },
+      { id: "mossveil-forest", name: "Mossveil Forest", x: 775, y: 310, rx: 98, ry: 68, tag: "East · 16 Folk", detail: "Ancient pine & moss woods, elevated treehouses, and sparkling forest pond." },
+      { id: "moonpetal-glade", name: "Moonpetal Glade", x: 238, y: 420, rx: 108, ry: 72, tag: "Southwest · 14 Folk", detail: "Purple wisteria groves, glowing night pools, stone gazebo, and cliffside stairs." },
+      { id: "sunspun-coast", name: "Sunspun Coast", x: 748, y: 458, rx: 112, ry: 72, tag: "Southeast · 17 Folk", detail: "Sandy beach cove, coastal town roofs, market stalls, wooden docks, sailboat & lighthouse." }
+    ]
+  },
+
+  "first-garden": {
+    id: "first-garden",
+    tabLabel: "🌸 First Garden",
+    title: "The First Garden",
+    badge: "Central Sanctuary Mini-Map",
+    desc: "The sacred heart of Floravia. The colossal pink blossom tree towers above a ringed stone wall and crystalline fountain pool, with Mori's cottage and 6 starter garden plots tucked nearby.",
+    meta: [
+      "<strong>Connections:</strong> Meadow Path, Highland Steps, Crystal Arch, Forest Trail, Glade Gate, Coast Road",
+      "<strong>Role:</strong> Starter farm plots, companion bonding & Ancient Gate milestones"
+    ],
+    spots: [
+      { id: "fg-tree", name: "Great Blossom Tree", x: 480, y: 245, icon: "🌸", detail: "Ancient pink canopy that pulses with Floravia's magic and shelters the sanctuary." },
+      { id: "fg-fountain", name: "Heart Fountain Pool", x: 480, y: 345, icon: "⛲", detail: "Glowing cerulean spring that restores Dew and reflects starlight at night." },
+      { id: "fg-plots", name: "Starter Garden Plots", x: 270, y: 350, icon: "🌱", detail: "Six fertile raised soil beds for Bloomapple, Dewmelon, and Stardrop seeds." },
+      { id: "fg-cottage", name: "Mori's Cottage", x: 690, y: 295, icon: "🏡", detail: "Cozy petal-roofed cottage overlooking the eastern trail to Mossveil Forest." },
+      { id: "fg-gate", name: "Ancient Gate Arch", x: 480, y: 115, icon: "⛩️", detail: "Weathered stone arch that awakens at 10, 20, and 26 spirit discoveries." }
+    ]
+  },
+
+  "whispering-meadows": {
+    id: "whispering-meadows",
+    tabLabel: "🌾 Whispering Meadows",
+    title: "Whispering Meadows",
+    badge: "Village Mini-Map · 18 Villagers",
+    desc: "Rolling sunlit wildflower fields dotted with pink cherry trees, cozy thatched cottages, a wooden windmill, and a winding bridge over the western brook.",
+    meta: [
+      "<strong>Assigned Letters:</strong> A, C, F, H, O",
+      "<strong>Connections:</strong> Bloomheart / First Garden (east), Crystaldeep (via path), Sunspun Coast (south)"
+    ],
+    spots: [
+      { id: "wm-mill", name: "Windwhistle Mill", x: 640, y: 220, icon: "🌬️", detail: "Wooden windmill maintained by Tobin Thistlewick overlooking the meadow fields." },
+      { id: "wm-cottages", name: "Meadowbell Cottages", x: 300, y: 255, icon: "🏠", detail: "Blue- and coral-roofed cottages surrounded by wildflower garden beds." },
+      { id: "wm-orchard", name: "Berry Orchard", x: 220, y: 405, icon: "🍓", detail: "Sunlit berry patch tended by Bramble Moss and local helpers." },
+      { id: "wm-market", name: "Outdoor Flower Market", x: 480, y: 365, icon: "🌼", detail: "Cheerful stalls coordinated by Nellie Finch and Lumi Wren." },
+      { id: "wm-bridge", name: "Meadow Brook Bridge", x: 760, y: 390, icon: "🌉", detail: "Arched wooden bridge connecting the meadows toward The First Garden." }
+    ]
+  },
+
+  "starfall-highlands": {
+    id: "starfall-highlands",
+    tabLabel: "⭐ Starfall Highlands",
+    title: "Starfall Highlands",
+    badge: "Village Mini-Map · 15 Villagers",
+    desc: "High alpine ridges framed by snow-capped peaks, shimmering waterfalls, pine groves, and the purple-spired Starfall Observatory Castle.",
+    meta: [
+      "<strong>Assigned Letters:</strong> U, W, X, Y",
+      "<strong>Connections:</strong> Moonpetal Glade (Starlight Bridge), First Garden (Celestial Stairway)"
+    ],
+    spots: [
+      { id: "sh-castle", name: "Star Observatory Castle", x: 480, y: 215, icon: "🏰", detail: "Purple-roofed alpine citadel with telescopes and star charts kept by Una Starfall." },
+      { id: "sh-cloud", name: "Cloud Garden Terrace", x: 255, y: 335, icon: "☁️", detail: "Elevated flower beds tended by Wren Cloudberry above the mist." },
+      { id: "sh-circle", name: "Ancient Stone Circle", x: 710, y: 345, icon: "🪨", detail: "Weathered standing stones watched over by Bram Stonepeak." },
+      { id: "sh-bridge", name: "Starlight Bridge", x: 310, y: 455, icon: "🌉", detail: "Timber mountain bridge spanning the sparkling alpine cascade." },
+      { id: "sh-bell", name: "Highland Bell Tower", x: 645, y: 245, icon: "🔔", detail: "Rung by Willow Starling to echo across the snowy peaks." }
+    ]
+  },
+
+  "crystaldeep-caverns": {
+    id: "crystaldeep-caverns",
+    tabLabel: "💎 Crystaldeep Caverns",
+    title: "Crystaldeep Caverns",
+    badge: "Village Mini-Map · 15 Villagers",
+    desc: "A towering ridge of jagged slate peaks crowned with giant glowing amethyst spires, a cascading waterfall, and the luminous purple cavern archway.",
+    meta: [
+      "<strong>Assigned Letters:</strong> D, I, L, S",
+      "<strong>Connections:</strong> Whispering Meadows (Crystal Tunnel), First Garden (Ancient Garden Gate)"
+    ],
+    spots: [
+      { id: "cc-gate", name: "Purple Cavern Archway", x: 480, y: 285, icon: "🕳️", detail: "Glowing crystal portal leading into the underground lakes and gem chambers." },
+      { id: "cc-spires", name: "Amethyst Crystal Peaks", x: 480, y: 120, icon: "💎", detail: "Massive luminescent violet crystals towering above the cavern ridge." },
+      { id: "cc-fall", name: "Silver Cascade Waterfall", x: 225, y: 240, icon: "💧", detail: "Frothy waterfall spilling from the icy mountain shelf into the valley river." },
+      { id: "cc-workshop", name: "Gem Cutter's Cottage", x: 290, y: 405, icon: "🔨", detail: "Where Indigo Stonewell and Felix Shimmer shape rare underground gems." },
+      { id: "cc-bridge", name: "Crystal Tunnel Trail", x: 705, y: 410, icon: "✨", detail: "Luminous stone pathway linking the caverns down toward Mossveil Forest." }
+    ]
+  },
+
+  "mossveil-forest": {
+    id: "mossveil-forest",
+    tabLabel: "🌲 Mossveil Forest",
+    title: "Mossveil Forest",
+    badge: "Village Mini-Map · 16 Villagers",
+    desc: "Dense emerald canopies, towering moss-draped pines, elevated wooden treehouses connected by rope paths, and a tranquil forest pool.",
+    meta: [
+      "<strong>Assigned Letters:</strong> E, G, K, V, Z",
+      "<strong>Connections:</strong> First Garden (Forest Trail), Moonpetal Glade (Moonlit Pass)"
+    ],
+    spots: [
+      { id: "mf-pond", name: "Mossveil Fairy Pond", x: 540, y: 375, icon: "💧", detail: "Luminous woodland spring framed by stepping stones and wild ferns." },
+      { id: "mf-treehouse", name: "Canopy Treehouse", x: 355, y: 245, icon: "🌳", detail: "Elevated wooden lookout built by Finnian Barkley high in the branches." },
+      { id: "mf-tower", name: "Forest Research Tower", x: 690, y: 255, icon: "🔭", detail: "Wooden tower used by Vera Greenhollow to study forest spirits." },
+      { id: "mf-shrine", name: "Ancient Forest Shrine", x: 230, y: 375, icon: "⛩️", detail: "Stone archway guarded by Zinnia Rootwell along the western border." },
+      { id: "mf-market", name: "Mushroom Garden", x: 465, y: 455, icon: "🍄", detail: "Spotted woodland mushrooms harvested by Jasper Acorn and Kiki." }
+    ]
+  },
+
+  "moonpetal-glade": {
+    id: "moonpetal-glade",
+    tabLabel: "🌙 Moonpetal Glade",
+    title: "Moonpetal Glade",
+    badge: "Village Mini-Map · 14 Villagers",
+    desc: "A serene twilight sanctuary bursting with violet wisteria trees, pink blossom bushes, a glowing circular pond, a moonlit gazebo, and a cliffside waterfall shrine.",
+    meta: [
+      "<strong>Assigned Letters:</strong> B, N, Q, T",
+      "<strong>Connections:</strong> Mossveil Forest (Moonlit Pass), Starfall Highlands (Starlight Bridge)"
+    ],
+    spots: [
+      { id: "mg-pool", name: "Moonflower Pond", x: 480, y: 345, icon: "🌕", detail: "Radiant circular pool tended by Beatrix Moonbrook that glows softly at dusk." },
+      { id: "mg-gazebo", name: "Lavender Gazebo", x: 605, y: 205, icon: "🏛️", detail: "Ornate stone pavilion draped in hanging purple wisteria vines." },
+      { id: "mg-grove", name: "Wisteria Spirit Grove", x: 290, y: 215, icon: "💜", detail: "Cluster of ancient violet-blooming trees sheltering nocturnal spirits." },
+      { id: "mg-shrine", name: "Cliffside Water Shrine", x: 695, y: 410, icon: "⛲", detail: "Ruined stone arch overlooking the southern ocean cascade." },
+      { id: "mg-stairs", name: "Coastal Stone Steps", x: 265, y: 415, icon: "🪨", detail: "Winding stairs carved into the southern bluff toward the tiny islets." }
+    ]
+  },
+
+  "sunspun-coast": {
+    id: "sunspun-coast",
+    tabLabel: "🏖️ Sunspun Coast",
+    title: "Sunspun Coast",
+    badge: "Village Mini-Map · 17 Villagers",
+    desc: "Warm golden beaches, colorful seaside cottages with red and yellow roofs, striped market stalls, timber piers, a white-and-red lighthouse, and a bobbing sailboat.",
+    meta: [
+      "<strong>Assigned Letters:</strong> J, M, P, R",
+      "<strong>Connections:</strong> Whispering Meadows (Seashell Road), First Garden (Forgotten Tideway)"
+    ],
+    spots: [
+      { id: "sc-lighthouse", name: "Sunspun Lighthouse", x: 745, y: 300, icon: "🗼", detail: "Red-and-white striped beacon tended by Finn Reed on the eastern headland." },
+      { id: "sc-cottages", name: "Seaside Cottages", x: 520, y: 185, icon: "🏘️", detail: "Pastel coastal homes, Shell Shop, and Pearl's Seaside Café." },
+      { id: "sc-stalls", name: "Beach Market Stalls", x: 315, y: 295, icon: "🎪", detail: "Red-and-white striped awnings bustling along the sandy boardwalk." },
+      { id: "sc-dock", name: "Fishing Dock & Pier", x: 565, y: 365, icon: "🎣", detail: "Timber planks extending into the sparkling azure bay." },
+      { id: "sc-boat", name: "Harbor Sailboat", x: 430, y: 455, icon: "⛵", detail: "White-sailed boat moored near the sandy islet in the cove." }
+    ]
+  }
+};
+
+const MAP_ORDER = [
+  "main",
+  "first-garden",
+  "whispering-meadows",
+  "starfall-highlands",
+  "crystaldeep-caverns",
+  "mossveil-forest",
+  "moonpetal-glade",
+  "sunspun-coast"
+];
+
+/* ============================================================================
+   2. UI STATE & CONTROLS
+   ============================================================================ */
+let currentMapId = "main";
+let isNight = false;
+let showLabels = true;
+let hoveredTarget = null;
+let selectedSpot = null;
+
+const canvas = document.getElementById("map-canvas");
+const ctx = canvas.getContext("2d");
+const tabsEl = document.getElementById("map-tabs");
+const btnBackMain = document.getElementById("btn-back-main");
+const btnToggleTime = document.getElementById("btn-toggle-time");
+const btnToggleLabels = document.getElementById("btn-toggle-labels");
+const hoverReadout = document.getElementById("hover-readout");
+
+function renderTabs() {
+  tabsEl.innerHTML = "";
+  MAP_ORDER.forEach(id => {
+    const m = MAPS[id];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "map-tab" + (currentMapId === id ? " active" : "");
+    btn.textContent = m.tabLabel;
+    btn.addEventListener("click", () => switchMap(id));
+    tabsEl.appendChild(btn);
+  });
+}
+
+function switchMap(id) {
+  currentMapId = MAPS[id] ? id : "main";
+  selectedSpot = null;
+  hoveredTarget = null;
+  btnBackMain.classList.toggle("hidden", currentMapId === "main");
+  renderTabs();
+  updateSidebar();
+}
+
+function updateSidebar() {
+  const m = MAPS[currentMapId];
+  document.getElementById("viewing-title").textContent = m.title;
+  document.getElementById("viewing-hint").textContent =
+    currentMapId === "main"
+      ? "Click a parchment banner on the map to zoom into its village mini-map."
+      : "Click any pin/landmark on the mini-map to inspect it.";
+
+  document.getElementById("info-badge").textContent = m.badge;
+  document.getElementById("info-title").textContent = selectedSpot ? selectedSpot.name : m.title;
+  document.getElementById("info-desc").textContent = selectedSpot ? selectedSpot.detail : m.desc;
+
+  const metaEl = document.getElementById("info-meta");
+  metaEl.innerHTML = m.meta.map(line => `<div>${line}</div>`).join("");
+
+  const listHeading = document.getElementById("list-heading");
+  const listEl = document.getElementById("landmarks-list");
+  listEl.innerHTML = "";
+
+  if (currentMapId === "main") {
+    listHeading.textContent = "Village Regions (Click to Open Mini-Map)";
+    m.regions.forEach(r => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "landmark-btn";
+      btn.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <strong style="color:#673778;">${r.name}</strong>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:#f8cfe4;color:#673778;">${r.tag}</span>
+        </div>
+        <div class="mt-0.5 opacity-90" style="color:#44275e;">${r.detail}</div>
+      `;
+      btn.addEventListener("click", () => switchMap(r.id));
+      listEl.appendChild(btn);
+    });
+  } else {
+    listHeading.textContent = `${m.title} Landmarks`;
+    m.spots.forEach(s => {
+      const isSel = selectedSpot && selectedSpot.id === s.id;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "landmark-btn";
+      if (isSel) {
+        btn.style.borderColor = "#713c83";
+        btn.style.background = "#f9dff0";
+      }
+      btn.innerHTML = `
+        <div class="font-bold" style="color:#673778;">${s.icon} ${s.name}</div>
+        <div class="mt-0.5 opacity-90" style="color:#44275e;">${s.detail}</div>
+      `;
+      btn.addEventListener("click", () => {
+        selectedSpot = s;
+        updateSidebar();
+      });
+      listEl.appendChild(btn);
+    });
+  }
+}
+
+btnBackMain.addEventListener("click", () => switchMap("main"));
+btnToggleTime.addEventListener("click", () => {
+  isNight = !isNight;
+  document.getElementById("time-icon").textContent = isNight ? "🌙" : "☀️";
+  document.getElementById("time-label").textContent = isNight ? "Night" : "Daylight";
+});
+btnToggleLabels.addEventListener("click", () => {
+  showLabels = !showLabels;
+  document.getElementById("labels-state").textContent = showLabels ? "On" : "Off";
+});
+
+/* ============================================================================
+   3. PIXEL-ART DRAWING HELPERS (Crisp Blocky RPG Aesthetic)
+   ============================================================================ */
+function pxRect(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+function drawOceanBackground(now) {
+  const base = isNight ? "#122b59" : "#1864bd";
+  const mid = isNight ? "#1a3c73" : "#2580de";
+  const foam = isNight ? "#4a78b5" : "#80d4ff";
+
+  pxRect(0, 0, canvas.width, canvas.height, base);
+
+  // Subtle horizontal pixel waves
+  for (let y = 14; y < canvas.height; y += 22) {
+    const offset = Math.round(Math.sin(now * 1.4 + y * 0.08) * 10);
+    for (let x = -20; x < canvas.width + 20; x += 68) {
+      pxRect(x + offset, y, 26, 4, mid);
+      if ((x + y) % 136 === 0) {
+        pxRect(x + offset + 4, y - 3, 12, 3, foam);
+      }
+    }
+  }
+}
+
+function drawParchmentBanner(cx, cy, text, isHovered) {
+  ctx.save();
+  ctx.font = "bold 14px Georgia, serif";
+  const tw = ctx.measureText(text).width;
+  const bw = Math.max(118, Math.round(tw + 26));
+  const bh = 30;
+  const bx = Math.round(cx - bw / 2);
+  const by = Math.round(cy - bh / 2);
+
+  // Shadow
+  pxRect(bx + 2, by + 3, bw, bh, "rgba(32, 16, 48, 0.45)");
+  // Wooden border
+  pxRect(bx - 3, by - 3, bw + 6, bh + 6, isHovered ? "#ffd166" : "#6e4626");
+  // Parchment fill
+  pxRect(bx, by, bw, bh, isHovered ? "#fff3d1" : "#f5e2c0");
+  // Corner notches
+  pxRect(bx, by, 4, 4, "#d4b483");
+  pxRect(bx + bw - 4, by, 4, 4, "#d4b483");
+  pxRect(bx, by + bh - 4, 4, 4, "#d4b483");
+  pxRect(bx + bw - 4, by + bh - 4, 4, 4, "#d4b483");
+
+  ctx.fillStyle = "#3d2210";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, cx, cy + 1);
+  ctx.restore();
+}
+
+function drawPixelTree(x, y, type, scale = 1) {
+  const s = scale;
+  // Trunk
+  pxRect(x - 3 * s, y, 6 * s, 10 * s, "#6b4226");
+  if (type === "pink") {
+    pxRect(x - 14 * s, y - 18 * s, 28 * s, 18 * s, "#e35ca0");
+    pxRect(x - 10 * s, y - 24 * s, 20 * s, 12 * s, "#ff99cc");
+    pxRect(x - 6 * s, y - 20 * s, 12 * s, 6 * s, "#ffd1e8");
+  } else if (type === "purple") {
+    pxRect(x - 14 * s, y - 18 * s, 28 * s, 18 * s, "#7e46bd");
+    pxRect(x - 10 * s, y - 24 * s, 20 * s, 12 * s, "#b882f2");
+    pxRect(x - 5 * s, y - 19 * s, 10 * s, 6 * s, "#e3c7ff");
+  } else if (type === "pine") {
+    pxRect(x - 12 * s, y - 10 * s, 24 * s, 10 * s, "#216e3d");
+    pxRect(x - 9 * s, y - 19 * s, 18 * s, 11 * s, "#2e8f4e");
+    pxRect(x - 5 * s, y - 27 * s, 10 * s, 10 * s, "#48b068");
+  } else {
+    pxRect(x - 13 * s, y - 17 * s, 26 * s, 17 * s, "#3d9448");
+    pxRect(x - 9 * s, y - 23 * s, 18 * s, 11 * s, "#65bd5e");
+    pxRect(x - 5 * s, y - 19 * s, 8 * s, 5 * s, "#9de077");
+  }
+}
+
+function drawCottage(x, y, roofColor, wallColor = "#fff2dc") {
+  pxRect(x - 16, y - 8, 32, 22, "#593823");
+  pxRect(x - 14, y - 6, 28, 18, wallColor);
+  // Roof
+  pxRect(x - 18, y - 16, 36, 10, roofColor);
+  pxRect(x - 14, y - 22, 28, 6, roofColor);
+  pxRect(x - 8, y - 26, 16, 4, roofColor);
+  // Door & glowing windows
+  pxRect(x - 4, y + 2, 8, 10, "#6b4226");
+  pxRect(x - 11, y - 1, 5, 5, isNight ? "#ffe26a" : "#7fd4ff");
+  pxRect(x + 6, y - 1, 5, 5, isNight ? "#ffe26a" : "#7fd4ff");
+}
+
+function drawGlowingPool(x, y, rx, ry, now) {
+  ctx.fillStyle = "#5cb8f5";
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = isNight ? "#7ff7ff" : "#b8f2ff";
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const pulse = Math.round(Math.sin(now * 4) * 2);
+  pxRect(x - 3, y - 3, 6 + pulse * 0.5, 6 + pulse * 0.5, "#ffffff");
+}
+
+function drawMainIslandMap(now) {
+  drawOceanBackground(now);
+
+  // Outer sandy islets
+  const islets = [
+    [118, 86, 56, 38, "purple"],
+    [225, 62, 24, 15, "green"],
+    [54, 245, 22, 16, "green"],
+    [58, 398, 28, 20, "pink"],
+    [885, 520, 32, 22, "green"],
+    [810, 560, 28, 16, "sand"]
+  ];
+  islets.forEach(([x, y, rx, ry, tree]) => {
+    ctx.fillStyle = "#8ce0ff";
+    ctx.beginPath(); ctx.ellipse(x, y + 4, rx + 8, ry + 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e8c88e";
+    ctx.beginPath(); ctx.ellipse(x, y + 3, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    if (tree !== "sand") {
+      ctx.fillStyle = "#5fb55e";
+      ctx.beginPath(); ctx.ellipse(x, y - 2, rx * 0.78, ry * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+      drawPixelTree(x, y - 6, tree, tree === "purple" ? 1.15 : 0.6);
+    }
+  });
+
+  // Main Island Shallow Water Glow
+  ctx.fillStyle = isNight ? "#245796" : "#5cc8fa";
+  ctx.beginPath(); ctx.ellipse(485, 315, 412, 248, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Rocky Cliff / Sand Shoreline Base
+  ctx.fillStyle = "#6e5245";
+  ctx.beginPath(); ctx.ellipse(485, 322, 395, 232, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#edd098";
+  ctx.beginPath(); ctx.ellipse(485, 310, 388, 224, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Main Lush Grass Landmass
+  ctx.fillStyle = isNight ? "#2b5946" : "#5ab85a";
+  ctx.beginPath(); ctx.ellipse(485, 300, 372, 210, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Snow-capped Northern Peaks (Starfall Highlands)
+  const peaks = [[355, 86], [420, 72], [555, 76], [625, 92]];
+  peaks.forEach(([px, py]) => {
+    ctx.fillStyle = "#637299";
+    ctx.beginPath(); ctx.moveTo(px - 65, py + 62); ctx.lineTo(px, py - 52); ctx.lineTo(px + 65, py + 62); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = isNight ? "#cbd5f5" : "#f5f8ff";
+    ctx.beginPath(); ctx.moveTo(px - 28, py - 4); ctx.lineTo(px, py - 52); ctx.lineTo(px + 28, py - 4); ctx.closePath(); ctx.fill();
+  });
+
+  // Crystaldeep Purple Ridge (Northeast)
+  ctx.fillStyle = "#5c4c7d";
+  ctx.beginPath(); ctx.ellipse(760, 145, 118, 92, 0, 0, Math.PI * 2); ctx.fill();
+  [[715, 75], [765, 58], [815, 78], [745, 102], [798, 108]].forEach(([cx, cy]) => {
+    ctx.fillStyle = "#9b5de5";
+    ctx.beginPath(); ctx.moveTo(cx - 10, cy + 28); ctx.lineTo(cx, cy - 12); ctx.lineTo(cx + 10, cy + 28); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e0aaff";
+    ctx.beginPath(); ctx.moveTo(cx - 4, cy + 16); ctx.lineTo(cx, cy - 8); ctx.lineTo(cx + 4, cy + 16); ctx.closePath(); ctx.fill();
+  });
+  // Cavern Gate Arch
+  pxRect(728, 148, 48, 42, "#3a255e");
+  pxRect(736, 156, 32, 34, "#8a42f5");
+  pxRect(744, 164, 16, 26, "#d9b3ff");
+
+  // Main Winding Rivers & Waterfalls
+  ctx.strokeStyle = "#48b4f5";
+  ctx.lineWidth = 18;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(410, 155); ctx.lineTo(445, 225); ctx.lineTo(360, 295); ctx.lineTo(315, 385);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(645, 150); ctx.lineTo(620, 235); ctx.lineTo(590, 445);
+  ctx.stroke();
+
+  // Cobblestone Trails connecting all regions to The First Garden (480, 315)
+  ctx.strokeStyle = isNight ? "#9e8569" : "#e8cf9b";
+  ctx.lineWidth = 16;
+  const trails = [
+    [220, 210], [480, 145], [725, 195], [755, 325], [275, 425], [710, 455]
+  ];
+  trails.forEach(([tx, ty]) => {
+    ctx.beginPath();
+    ctx.moveTo(480, 315);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+  });
+
+  // Wooden Bridges
+  pxRect(352, 272, 26, 14, "#8b5e3c");
+  pxRect(310, 355, 26, 14, "#8b5e3c");
+
+  // Central Sanctuary: The First Garden
+  ctx.fillStyle = "#b5a69c";
+  ctx.beginPath(); ctx.ellipse(480, 312, 74, 52, 0, 0, Math.PI * 2); ctx.fill();
+  drawGlowingPool(480, 312, 54, 38, now);
+  drawPixelTree(480, 272, "pink", 2.05);
+
+  // Starfall Highlands Castle
+  pxRect(450, 56, 60, 38, "#d9c2ff");
+  pxRect(444, 44, 18, 22, "#7c3aed");
+  pxRect(498, 44, 18, 22, "#7c3aed");
+  pxRect(466, 36, 28, 26, "#9333ea");
+  pxRect(474, 72, 12, 22, "#4c1d95");
+
+  // Whispering Meadows: Cottages & Windmill
+  drawCottage(135, 165, "#3b82f6");
+  drawCottage(242, 168, "#e05a87");
+  // Windmill
+  pxRect(298, 152, 16, 36, "#c7a37e");
+  ctx.save();
+  ctx.translate(306, 152);
+  ctx.rotate(now * 0.9);
+  pxRect(-26, -3, 52, 6, "#f5e2c0");
+  pxRect(-3, -26, 6, 52, "#f5e2c0");
+  ctx.restore();
+
+  // Mossveil Forest: Pine woods, treehouses & pond
+  drawPixelTree(690, 285, "pine", 1.1);
+  drawPixelTree(825, 290, "pine", 1.2);
+  drawPixelTree(800, 355, "pine", 1.15);
+  drawGlowingPool(765, 360, 32, 20, now);
+  pxRect(710, 240, 24, 18, "#b07d4f");
+  pxRect(818, 248, 24, 18, "#b07d4f");
+
+  // Moonpetal Glade: Wisteria trees, pond & gazebo
+  drawPixelTree(175, 385, "purple", 1.2);
+  drawPixelTree(295, 375, "purple", 1.15);
+  drawPixelTree(130, 420, "pink", 1.0);
+  drawGlowingPool(345, 445, 34, 22, now);
+  pxRect(318, 372, 24, 18, "#e6dcff");
+
+  // Sunspun Coast: Beach, coastal cottages, pier, boat & lighthouse
+  ctx.fillStyle = "#f7dfa1";
+  ctx.beginPath(); ctx.ellipse(735, 470, 128, 72, 0, 0, Math.PI * 2); ctx.fill();
+  drawCottage(695, 418, "#e05a47");
+  drawCottage(742, 422, "#f59e0b");
+  drawCottage(788, 428, "#c084fc");
+  // Dock pier
+  pxRect(725, 478, 86, 12, "#8b5e3c");
+  pxRect(765, 468, 12, 44, "#8b5e3c");
+  // Lighthouse
+  pxRect(838, 430, 16, 46, "#fff5f5");
+  pxRect(838, 442, 16, 10, "#dc2626");
+  pxRect(838, 460, 16, 10, "#dc2626");
+  pxRect(835, 422, 22, 10, isNight ? "#fef08a" : "#fca5a5");
+  // Sailboat
+  const bob = Math.round(Math.sin(now * 2.5) * 3);
+  pxRect(705, 512 + bob, 32, 10, "#7c4a26");
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.moveTo(720, 510 + bob); ctx.lineTo(720, 484 + bob); ctx.lineTo(738, 506 + bob); ctx.closePath(); ctx.fill();
+
+  // Parchment Banners for every clickable region
+  if (showLabels) {
+    MAPS.main.regions.forEach(r => {
+      const isHov = hoveredTarget && hoveredTarget.id === r.id;
+      drawParchmentBanner(r.x, r.y + 34, r.name, isHov);
+    });
+  }
+}
+
+/* ============================================================================
+   4. STANDALONE VILLAGE MINI-MAP RENDERER
+   ============================================================================ */
+function drawVillageMiniMap(mapData, now) {
+  // Biome backdrop colors
+  const themes = {
+    "first-garden": { bg: isNight ? "#243b59" : "#80d484", inner: isNight ? "#334f73" : "#b9ebad", path: "#ebd1a3" },
+    "whispering-meadows": { bg: isNight ? "#27404f" : "#90db8a", inner: isNight ? "#365963" : "#ccf2b3", path: "#f0d8a8" },
+    "starfall-highlands": { bg: isNight ? "#22244a" : "#7e9ad4", inner: isNight ? "#313669" : "#cad8f7", path: "#e5e0f0" },
+    "crystaldeep-caverns": { bg: isNight ? "#1c1538" : "#493769", inner: isNight ? "#2b2054" : "#67508f", path: "#b394e0" },
+    "mossveil-forest": { bg: isNight ? "#19362b" : "#3a7d4a", inner: isNight ? "#244d3e" : "#65ab6c", path: "#c9b38b" },
+    "moonpetal-glade": { bg: isNight ? "#1c1a40" : "#5e4b8a", inner: isNight ? "#2c285e" : "#8e73bd", path: "#dbc8f2" },
+    "sunspun-coast": { bg: isNight ? "#143569" : "#2580de", inner: isNight ? "#5c5347" : "#f7dfa1", path: "#c9a46b" }
+  };
+
+  const t = themes[mapData.id] || themes["first-garden"];
+  pxRect(0, 0, canvas.width, canvas.height, t.bg);
+
+  // Soft decorative border island/clearing
+  ctx.fillStyle = t.inner;
+  ctx.beginPath();
+  ctx.roundRect(68, 56, canvas.width - 136, canvas.height - 112, 42);
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = isNight ? "rgba(255,255,255,0.18)" : "rgba(68,39,94,0.22)";
+  ctx.stroke();
+
+  // Connecting trails linking every landmark to the center
+  ctx.strokeStyle = t.path;
+  ctx.lineWidth = 18;
+  ctx.lineCap = "round";
+  mapData.spots.forEach(s => {
+    ctx.beginPath();
+    ctx.moveTo(480, 300);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+  });
+
+  // Biome-specific pixel accents
+  if (mapData.id === "first-garden") {
+    drawGlowingPool(480, 345, 76, 48, now);
+    drawPixelTree(480, 248, "pink", 2.1);
+  } else if (mapData.id === "sunspun-coast") {
+    drawGlowingPool(430, 465, 190, 56, now);
+    pxRect(520, 360, 120, 16, "#8b5e3c");
+    pxRect(738, 250, 20, 62, "#fff5f5");
+    pxRect(738, 268, 20, 12, "#dc2626");
+  } else if (mapData.id === "crystaldeep-caverns") {
+    [[420, 125], [480, 95], [540, 125]].forEach(([cx, cy]) => {
+      ctx.fillStyle = "#a855f7";
+      ctx.beginPath(); ctx.moveTo(cx - 18, cy + 50); ctx.lineTo(cx, cy - 16); ctx.lineTo(cx + 18, cy + 50); ctx.closePath(); ctx.fill();
+    });
+  } else if (mapData.id === "moonpetal-glade") {
+    drawGlowingPool(480, 345, 74, 46, now);
+    drawPixelTree(290, 215, "purple", 1.3);
+    drawPixelTree(660, 215, "purple", 1.25);
+  } else if (mapData.id === "mossveil-forest") {
+    drawGlowingPool(540, 375, 58, 36, now);
+    drawPixelTree(215, 220, "pine", 1.35);
+    drawPixelTree(760, 390, "pine", 1.35);
+  } else if (mapData.id === "whispering-meadows") {
+    drawPixelTree(200, 185, "pink", 1.1);
+    drawPixelTree(775, 190, "green", 1.2);
+  }
+
+  // Draw interactive landmark pins
+  mapData.spots.forEach(s => {
+    const isHov = hoveredTarget && hoveredTarget.id === s.id;
+    const isSel = selectedSpot && selectedSpot.id === s.id;
+    const bob = Math.round(Math.sin(now * 3.5 + s.x) * 2);
+
+    ctx.fillStyle = isSel ? "#713c83" : isHov ? "#e84a8a" : "#fff3ed";
+    ctx.beginPath();
+    ctx.arc(s.x, s.y + bob, isSel || isHov ? 24 : 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = isSel ? "#ffd166" : "#44275e";
+    ctx.stroke();
+
+    ctx.font = "20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(s.icon, s.x, s.y + bob + 1);
+
+    if (showLabels) {
+      drawParchmentBanner(s.x, s.y + 42, s.name, isHov || isSel);
+    }
+  });
+}
+
+/* ============================================================================
+   5. CANVAS INTERACTION & ANIMATION LOOP
+   ============================================================================ */
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+    y: ((e.clientY - rect.top) / rect.height) * canvas.height
+  };
+}
+
+function hitTest(x, y) {
+  if (currentMapId === "main") {
+    for (const r of MAPS.main.regions) {
+      const dx = (x - r.x) / r.rx;
+      const dy = (y - (r.y + 12)) / r.ry;
+      if (dx * dx + dy * dy <= 1) return r;
+    }
+  } else {
+    for (const s of MAPS[currentMapId].spots) {
+      if (Math.hypot(x - s.x, y - s.y) < 38) return s;
+    }
+  }
+  return null;
+}
+
+canvas.addEventListener("mousemove", (e) => {
+  const { x, y } = getCanvasCoords(e);
+  const hit = hitTest(x, y);
+  hoveredTarget = hit;
+  canvas.style.cursor = hit ? "pointer" : "default";
+  hoverReadout.textContent = hit
+    ? (currentMapId === "main" ? `Open ${hit.name} Mini-Map` : `Inspect ${hit.name}`)
+    : "Hover or click map spots";
+});
+
+canvas.addEventListener("click", (e) => {
+  const { x, y } = getCanvasCoords(e);
+  const hit = hitTest(x, y);
+  if (!hit) return;
+  if (currentMapId === "main") {
+    switchMap(hit.id);
+  } else {
+    selectedSpot = hit;
+    updateSidebar();
+  }
+});
+
+function animate(ts) {
+  const now = ts / 1000;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (currentMapId === "main") {
+    drawMainIslandMap(now);
+  } else {
+    drawVillageMiniMap(MAPS[currentMapId], now);
+  }
+
+  requestAnimationFrame(animate);
+}
+
+renderTabs();
+updateSidebar();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
